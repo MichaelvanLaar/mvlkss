@@ -6,7 +6,82 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
-For a full diff see [`2.52.0...main`][2.52.0...main].
+For a full diff see [`2.59.0...main`][2.59.0...main].
+
+## [`2.59.0`][2.59.0]
+
+For a full diff see [`2.58.0...2.59.0`][2.58.0...2.59.0].
+
+### Changed
+
+- Allowed installation on PHP 8.7 ([#1773]), by [@localheinz]
+
+## [`2.58.0`][2.58.0]
+
+For a full diff see [`2.57.0...2.58.0`][2.57.0...2.58.0].
+
+### Added
+
+- Added support for PHP 8.6 ([#1763]), by [@localheinz]
+
+### Changed
+
+- Updated `schema.json` ([#1751]), by [@ergebnis-bot]
+
+## [`2.57.0`][2.57.0]
+
+For a full diff see [`2.56.1...2.57.0`][2.56.1...2.57.0].
+
+### Changed
+
+- Started using `ergebnis/differ` instead of an own differ ([#1764]), by [@localheinz]
+
+## [`2.56.1`][2.56.1]
+
+For a full diff see [`2.56.0...2.56.1`][2.56.0...2.56.1].
+
+### Removed
+
+- Removed dependency on `localheinz/diff` ([#1761]), by [@localheinz]
+
+## [`2.56.0`][2.56.0]
+
+For a full diff see [`2.55.0...2.56.0`][2.55.0...2.56.0].
+
+### Fixed
+
+- Required `ergebnis/json-normalizer:^4.12.0` to keep an empty `only-branches` list in a repository ([#1749]), by [@localheinz]
+
+## [`2.55.0`][2.55.0]
+
+For a full diff see [`2.54.0...2.55.0`][2.54.0...2.55.0].
+
+### Changed
+
+- Updated `schema.json` ([#1718]), by [@ergebnis-bot]
+- Updated `schema.json` ([#1742]), by [@ergebnis-bot]
+- Updated `composer/composer` ([#1747]), by [@localheinz]
+
+## [`2.54.0`][2.54.0]
+
+For a full diff see [`2.53.0...2.54.0`][2.53.0...2.54.0].
+
+### Changed
+
+- Allowed installation on PHP 8.6 ([#1704]), by [@localheinz]
+
+## [`2.53.0`][2.53.0]
+
+For a full diff see [`2.52.0...2.53.0`][2.52.0...2.53.0].
+
+### Changed
+
+- Updated `schema.json` ([#1623]), by [@ergebnis-bot]
+- Updated `composer/composer` ([#1672]), by [@localheinz]
+
+### Fixed
+
+- Adjusted `Version` to resolve the version from the `composer` runtime when installed as a `composer` plugin ([#1685]), by [@localheinz]
 
 ## [`2.52.0`][2.52.0]
 
@@ -1001,8 +1076,8 @@ For a full diff see [`81bc3a8...0.1.0`][81bc3a8...0.1.0].
 - Added `ConfigHashNormalizer`, which sorts entries in the `config` section by key ([#2]), by [@localheinz]
 - Added the `NormalizePlugin`, which provides the `NormalizeCommand` ([#3]), by [@localheinz]
 - Added the `PackageHashNormalizer` which sorts packages in the `conflict`, `provide`, `replaces`, `require`, `require-dev`, and `suggest` sections using the same algorithm that is used by the `sort-packages` option of composer itself ([#6]), by [@localheinz]
-- Added the `BinNormalizer`, which sorts entries in the `bin` section by
-- Added the `ComposerJsonNormalizer`, which composes all of the above normalizers along with the `SchemaNormalizer`, to normalize `composer.json` according to its underlying JSON schema ([#8] and [#10]), by [@localheinz]
+- Added the `BinNormalizer`, which sorts entries in the `bin` section by name ([#9]), by [@localheinz]
+- Added the `ComposerJsonNormalizer`, which composes all of the above normalizers along with the `SchemaNormalizer`, to normalize `composer.json` according to its underlying JSON schema ([#8], [#10]), by [@localheinz]
 
 [0.1.0]: https://github.com/ergebnis/composer-normalize/releases/tag/0.1.0
 [0.2.0]: https://github.com/ergebnis/composer-normalize/releases/tag/0.2.0
@@ -1109,6 +1184,7 @@ For a full diff see [`81bc3a8...0.1.0`][81bc3a8...0.1.0].
 [2.50.0]: https://github.com/ergebnis/composer-normalize/releases/tag/2.50.0
 [2.51.0]: https://github.com/ergebnis/composer-normalize/releases/tag/2.51.0
 [2.52.0]: https://github.com/ergebnis/composer-normalize/releases/tag/2.52.0
+[2.53.0]: https://github.com/ergebnis/composer-normalize/releases/tag/2.53.0
 
 [81bc3a8...0.1.0]: https://github.com/ergebnis/composer-normalize/compare/81bc3a8...0.1.0
 [0.1.0...0.2.0]: https://github.com/ergebnis/composer-normalize/compare/0.1.0...0.2.0
@@ -1215,13 +1291,29 @@ For a full diff see [`81bc3a8...0.1.0`][81bc3a8...0.1.0].
 [2.49.0...2.50.0]: https://github.com/ergebnis/composer-normalize/compare/2.49.0...2.50.0
 [2.50.0...2.51.0]: https://github.com/ergebnis/composer-normalize/compare/2.50.0...2.51.0
 [2.51.0...2.52.0]: https://github.com/ergebnis/composer-normalize/compare/2.51.0...2.52.0
-[2.52.0...main]: https://github.com/ergebnis/composer-normalize/compare/2.52.0...main
+[2.52.0...2.53.0]: https://github.com/ergebnis/composer-normalize/compare/2.52.0...2.53.0
+[2.53.0...2.54.0]: https://github.com/ergebnis/composer-normalize/compare/2.53.0...2.54.0
+[2.54.0]: https://github.com/ergebnis/composer-normalize/releases/tag/2.54.0
+[2.54.0...2.55.0]: https://github.com/ergebnis/composer-normalize/compare/2.54.0...2.55.0
+[2.55.0]: https://github.com/ergebnis/composer-normalize/releases/tag/2.55.0
+[2.55.0...2.56.0]: https://github.com/ergebnis/composer-normalize/compare/2.55.0...2.56.0
+[2.56.0]: https://github.com/ergebnis/composer-normalize/releases/tag/2.56.0
+[2.56.0...2.56.1]: https://github.com/ergebnis/composer-normalize/compare/2.56.0...2.56.1
+[2.56.1]: https://github.com/ergebnis/composer-normalize/releases/tag/2.56.1
+[2.56.1...2.57.0]: https://github.com/ergebnis/composer-normalize/compare/2.56.1...2.57.0
+[2.57.0]: https://github.com/ergebnis/composer-normalize/releases/tag/2.57.0
+[2.57.0...2.58.0]: https://github.com/ergebnis/composer-normalize/compare/2.57.0...2.58.0
+[2.58.0]: https://github.com/ergebnis/composer-normalize/releases/tag/2.58.0
+[2.58.0...2.59.0]: https://github.com/ergebnis/composer-normalize/compare/2.58.0...2.59.0
+[2.59.0]: https://github.com/ergebnis/composer-normalize/releases/tag/2.59.0
+[2.59.0...main]: https://github.com/ergebnis/composer-normalize/compare/2.59.0...main
 
 [#1]: https://github.com/ergebnis/composer-normalize/pull/1
 [#2]: https://github.com/ergebnis/composer-normalize/pull/2
 [#3]: https://github.com/ergebnis/composer-normalize/pull/3
 [#6]: https://github.com/ergebnis/composer-normalize/pull/6
 [#8]: https://github.com/ergebnis/composer-normalize/pull/8
+[#9]: https://github.com/ergebnis/composer-normalize/pull/9
 [#10]: https://github.com/ergebnis/composer-normalize/pull/10
 [#18]: https://github.com/ergebnis/composer-normalize/pull/18
 [#19]: https://github.com/ergebnis/composer-normalize/pull/19
@@ -1347,6 +1439,7 @@ For a full diff see [`81bc3a8...0.1.0`][81bc3a8...0.1.0].
 [#1158]: https://github.com/ergebnis/composer-normalize/pull/1158
 [#1170]: https://github.com/ergebnis/composer-normalize/pull/1170
 [#1171]: https://github.com/ergebnis/composer-normalize/pull/1171
+[#1184]: https://github.com/ergebnis/composer-normalize/pull/1184
 [#1188]: https://github.com/ergebnis/composer-normalize/pull/1188
 [#1189]: https://github.com/ergebnis/composer-normalize/pull/1189
 [#1191]: https://github.com/ergebnis/composer-normalize/pull/1191
@@ -1384,6 +1477,19 @@ For a full diff see [`81bc3a8...0.1.0`][81bc3a8...0.1.0].
 [#1592]: https://github.com/ergebnis/composer-normalize/pull/1592
 [#1614]: https://github.com/ergebnis/composer-normalize/pull/1614
 [#1616]: https://github.com/ergebnis/composer-normalize/pull/1616
+[#1623]: https://github.com/ergebnis/composer-normalize/pull/1623
+[#1672]: https://github.com/ergebnis/composer-normalize/pull/1672
+[#1685]: https://github.com/ergebnis/composer-normalize/pull/1685
+[#1704]: https://github.com/ergebnis/composer-normalize/pull/1704
+[#1718]: https://github.com/ergebnis/composer-normalize/pull/1718
+[#1742]: https://github.com/ergebnis/composer-normalize/pull/1742
+[#1747]: https://github.com/ergebnis/composer-normalize/pull/1747
+[#1749]: https://github.com/ergebnis/composer-normalize/pull/1749
+[#1751]: https://github.com/ergebnis/composer-normalize/pull/1751
+[#1761]: https://github.com/ergebnis/composer-normalize/pull/1761
+[#1763]: https://github.com/ergebnis/composer-normalize/pull/1763
+[#1764]: https://github.com/ergebnis/composer-normalize/pull/1764
+[#1773]: https://github.com/ergebnis/composer-normalize/pull/1773
 
 [@AlexSkrypnyk]: https://github.com/AlexSkrypnyk
 [@andrey-helldar]: https://github.com/andrey-helldar

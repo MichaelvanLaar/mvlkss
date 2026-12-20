@@ -6,7 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
-For a full diff see [`4.5.1...main`][4.5.1...main].
+For a full diff see [`4.8.0...main`][4.8.0...main].
+
+## [`4.8.0`][4.8.0]
+
+For a full diff see [`4.7.0...4.8.0`][4.7.0...4.8.0].
+
+### Changed
+
+- Allowed installation on PHP 8.7 ([#819]), by [@localheinz]
+
+## [`4.7.0`][4.7.0]
+
+For a full diff see [`4.6.0...4.7.0`][4.6.0...4.7.0].
+
+### Added
+
+- Added support for PHP 8.6 ([#813]), by [@localheinz]
+
+## [`4.6.0`][4.6.0]
+
+For a full diff see [`4.5.1...4.6.0`][4.5.1...4.6.0].
+
+### Added
+
+- Added support for PHP 8.5 ([#660]), by [@localheinz]
+
+### Changed
+
+- Allowed installation on PHP 8.6 ([#749]), by [@localheinz]
 
 ## [`4.5.1`][4.5.1]
 
@@ -148,6 +176,7 @@ For a full diff see [`dcd4cfb...1.0.0`][dcd4cfb...1.0.0].
 [4.4.0]: https://github.com/ergebnis/json-schema-validator/releases/tag/4.4.0
 [4.5.0]: https://github.com/ergebnis/json-schema-validator/releases/tag/4.5.0
 [4.5.1]: https://github.com/ergebnis/json-schema-validator/releases/tag/4.5.1
+
 [dcd4cfb...1.0.0]: https://github.com/ergebnis/json-schema-validator/compare/dcd4cfb...1.0.0
 [1.0.0...2.0.0]: https://github.com/ergebnis/json-schema-validator/compare/1.0.0...2.0.0
 [2.0.0...3.0.0]: https://github.com/ergebnis/json-schema-validator/compare/2.0.0...3.0.0
@@ -160,7 +189,14 @@ For a full diff see [`dcd4cfb...1.0.0`][dcd4cfb...1.0.0].
 [4.3.0...4.4.0]: https://github.com/ergebnis/json-schema-validator/compare/4.3.0...4.4.0
 [4.4.0...4.5.0]: https://github.com/ergebnis/json-schema-validator/compare/4.4.0...4.5.0
 [4.5.0...4.5.1]: https://github.com/ergebnis/json-schema-validator/compare/4.5.0...4.5.1
-[4.5.1...main]: https://github.com/ergebnis/json-schema-validator/compare/4.5.1...main
+[4.5.1...4.6.0]: https://github.com/ergebnis/json-schema-validator/compare/4.5.1...4.6.0
+[4.6.0]: https://github.com/ergebnis/json-schema-validator/releases/tag/4.6.0
+[4.6.0...4.7.0]: https://github.com/ergebnis/json-schema-validator/compare/4.6.0...4.7.0
+[4.7.0]: https://github.com/ergebnis/json-schema-validator/releases/tag/4.7.0
+[4.7.0...4.8.0]: https://github.com/ergebnis/json-schema-validator/compare/4.7.0...4.8.0
+[4.8.0]: https://github.com/ergebnis/json-schema-validator/releases/tag/4.8.0
+[4.8.0...main]: https://github.com/ergebnis/json-schema-validator/compare/4.8.0...main
+
 [#2]: https://github.com/ergebnis/json-schema-validator/pull/2
 [#3]: https://github.com/ergebnis/json-schema-validator/pull/3
 [#5]: https://github.com/ergebnis/json-schema-validator/pull/5
@@ -184,6 +220,7 @@ For a full diff see [`dcd4cfb...1.0.0`][dcd4cfb...1.0.0].
 [#203]: https://github.com/ergebnis/json-schema-validator/pull/203
 [#226]: https://github.com/ergebnis/json-schema-validator/pull/226
 [#282]: https://github.com/ergebnis/json-schema-validator/pull/282
+[#292]: https://github.com/ergebnis/json-schema-validator/pull/292
 [#388]: https://github.com/ergebnis/json-schema-validator/pull/388
 [#450]: https://github.com/ergebnis/json-schema-validator/pull/450
 [#521]: https://github.com/ergebnis/json-schema-validator/pull/521
@@ -194,5 +231,11 @@ For a full diff see [`dcd4cfb...1.0.0`][dcd4cfb...1.0.0].
 [#632]: https://github.com/ergebnis/json-schema-validator/pull/632
 [#633]: https://github.com/ergebnis/json-schema-validator/pull/633
 [#656]: https://github.com/ergebnis/json-schema-validator/pull/656
+[#660]: https://github.com/ergebnis/json-schema-validator/pull/660
 [#661]: https://github.com/ergebnis/json-schema-validator/pull/661
+[#749]: https://github.com/ergebnis/json-schema-validator/pull/749
+[#813]: https://github.com/ergebnis/json-schema-validator/pull/813
+[#819]: https://github.com/ergebnis/json-schema-validator/pull/819
+
+[@dependabot]: https://github.com/dependabot
 [@localheinz]: https://github.com/localheinz

@@ -6,7 +6,49 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
-For a full diff see [`4.10.1...main`][4.10.1...main].
+For a full diff see [`4.14.0...main`][4.14.0...main].
+
+## [`4.14.0`][4.14.0]
+
+For a full diff see [`4.13.0...4.14.0`][4.13.0...4.14.0].
+
+### Changed
+
+- Allowed installation on PHP 8.7 ([#1391]), by [@localheinz]
+
+## [`4.13.0`][4.13.0]
+
+For a full diff see [`4.12.0...4.13.0`][4.12.0...4.13.0].
+
+### Added
+
+- Added support for PHP 8.6 ([#1383]), by [@localheinz]
+
+## [`4.12.0`][4.12.0]
+
+For a full diff see [`4.11.0...4.12.0`][4.11.0...4.12.0].
+
+### Added
+
+- Added support for `allOf` to `SchemaNormalizer` ([#1346]), by [@localheinz]
+
+### Fixed
+
+- Adjusted `Vendor\Composer\VersionConstraintNormalizer` to replace a tilde version range with a caret version range only where both are equivalent ([#1247]), by [@fredden]
+- Adjusted `Vendor\Composer\VersionConstraintNormalizer` to remove a version constraint only when it is a subset of another version constraint ([#1345]), by [@localheinz]
+- Adjusted `SchemaNormalizer` and `Vendor\Composer\ComposerJsonNormalizer` to keep an empty `only-branches` list in a repository ([#1368]), by [@localheinz]
+
+## [`4.11.0`][4.11.0]
+
+For a full diff see [`4.10.1...4.11.0`][4.10.1...4.11.0].
+
+### Added
+
+- Added support for PHP 8.5 ([#1228]), by [@localheinz]
+
+### Changed
+
+- Allowed installation on PHP 8.6 ([#1322]), by [@localheinz]
 
 ## [`4.10.1`][4.10.1]
 
@@ -202,7 +244,7 @@ For a full diff see [`2.2.0...3.0.0`][2.2.0...3.0.0].
 
 ### Fixed
 
-- Adjusted `ConfigHashNormalizer` to sort keys correctly ([#723]), by [@fredded]
+- Adjusted `ConfigHashNormalizer` to sort keys correctly ([#723]), by [@fredden]
 
 ## [`2.2.0`][2.2.0]
 
@@ -233,7 +275,7 @@ For a full diff see [`1.0.3...2.0.0`][1.0.3...2.0.0].
 - Renamed `Format::__toString()`, `Indent::__toString()`, and `Json::__toString()` to `Format::toString()`, `Indent::toString()`, and `Json::toString()`, requiring consumers to explicitly invoke methods instead of allowing to cast to `string` ([#589]), by [@localheinz]
 - Started using the `SchemaValidator` provided by `ergebnis/json-schema-validator` ([#595]), by [@localheinz]
 - Renamed `Format\JsonEncodeOptions::value()` to `Format\JsonEncodeOptions::toInt()` ([#603]), by [@localheinz]
-- Extracted `Format\Format::create()` as named constructor and reduced visibility of `__construct` to `private` ([#608]), by [@localheinz]
+- Extracted `Format\Format::create()` as named constructor and reduced visibility of `__construct`  to `private` ([#608]), by [@localheinz]
 - Stopped composing `Format\Format` into `Json` ([#616]), by [@localheinz]
 - Renamed `FinalNewLineNormalizer` to `WithFinalNewLineNormalizer` ([#618]), by [@localheinz]
 - Renamed `NoFinalNewLineNormalizer` to `WithoutFinalNewLineNormalizer` ([#619]), by [@localheinz]
@@ -360,35 +402,35 @@ For a full diff see [`0.9.0...0.10.0`][0.9.0...0.10.0].
 - Started using `ergebnis/json-printer` instead of `localheinz/json-printer` ([#176]), by [@localheinz]
 - Renamed vendor namespace `Localheinz` to `Ergebnis` after move to [@ergebnis] ([#181]), by [@localheinz]
 
-    Run
+  Run
 
-    ```
-    $ composer remove localheinz/json-normalizer
-    ```
+  ```
+  $ composer remove localheinz/json-normalizer
+  ```
 
-    and
+  and
 
-    ```
-    $ composer require ergebnis/json-normalizer
-    ```
+  ```
+  $ composer require ergebnis/json-normalizer
+  ```
 
-    to update.
+  to update.
 
-    Run
+  Run
 
-    ```
-    $ find . -type f -exec sed -i '.bak' 's/Localheinz\\Json\\Normalizer/Ergebnis\\Json\\Normalizer/g' {} \;
-    ```
+  ```
+  $ find . -type f -exec sed -i '.bak' 's/Localheinz\\Json\\Normalizer/Ergebnis\\Json\\Normalizer/g' {} \;
+  ```
 
-    to replace occurrences of `Localheinz\Json\Normalizer` with `Ergebnis\Json\Normalizer`.
+  to replace occurrences of `Localheinz\Json\Normalizer` with `Ergebnis\Json\Normalizer`.
 
-    Run
+  Run
 
-    ```
-    $ find -type f -name '*.bak' -delete
-    ```
+  ```
+  $ find -type f -name '*.bak' -delete
+  ```
 
-    to delete backup files created in the previous step.
+  to delete backup files created in the previous step.
 
 ### Fixed
 
@@ -431,7 +473,7 @@ For a full diff see [`0.7.0...0.8.0`][0.7.0...0.8.0].
 ### Fixed
 
 - `ExceptionInterface` now extends `Throwable` ([#82]), by [@BackEndTea]
-- Extension `ext/json` is now explicitly required ([#84]), by [@localheinz]
+- Extension `ext/json` is now explicitly required  ([#84]), by [@localheinz]
 
 ## [`0.7.0`][0.7.0]
 
@@ -548,7 +590,7 @@ For a full diff see [`5d8b3e2...0.1.0`][5d8b3e2...0.1.0].
 [0.8.0]: https://github.com/ergebnis/json-normalizer/releases/tag/0.8.0
 [0.9.0]: https://github.com/ergebnis/json-normalizer/releases/tag/0.9.0
 [0.10.0]: https://github.com/ergebnis/json-normalizer/releases/tag/0.10.0
-[0.10.1]: https://github.com/ergebnis/json-normalizer/releases/tag/0.10.0
+[0.10.1]: https://github.com/ergebnis/json-normalizer/releases/tag/0.10.1
 [0.11.0]: https://github.com/ergebnis/json-normalizer/releases/tag/0.11.0
 [0.12.0]: https://github.com/ergebnis/json-normalizer/releases/tag/0.12.0
 [0.13.0]: https://github.com/ergebnis/json-normalizer/releases/tag/0.13.0
@@ -578,6 +620,7 @@ For a full diff see [`5d8b3e2...0.1.0`][5d8b3e2...0.1.0].
 [4.9.0]: https://github.com/ergebnis/json-normalizer/releases/tag/4.9.0
 [4.10.0]: https://github.com/ergebnis/json-normalizer/releases/tag/4.10.0
 [4.10.1]: https://github.com/ergebnis/json-normalizer/releases/tag/4.10.1
+
 [5d8b3e2...0.1.0]: https://github.com/ergebnis/json-normalizer/compare/5d8b3e2...0.1.0
 [0.1.0...0.2.0]: https://github.com/ergebnis/json-normalizer/compare/0.1.0...0.2.0
 [0.2.0...0.3.0]: https://github.com/ergebnis/json-normalizer/compare/0.2.0...0.3.0
@@ -620,7 +663,16 @@ For a full diff see [`5d8b3e2...0.1.0`][5d8b3e2...0.1.0].
 [4.8.0...4.9.0]: https://github.com/ergebnis/json-normalizer/compare/4.8.0...4.9.0
 [4.9.0...4.10.0]: https://github.com/ergebnis/json-normalizer/compare/4.9.0...4.10.0
 [4.10.0...4.10.1]: https://github.com/ergebnis/json-normalizer/compare/4.10.0...4.10.1
-[4.10.1...main]: https://github.com/ergebnis/json-normalizer/compare/4.10.1...main
+[4.10.1...4.11.0]: https://github.com/ergebnis/json-normalizer/compare/4.10.1...4.11.0
+[4.11.0]: https://github.com/ergebnis/json-normalizer/releases/tag/4.11.0
+[4.11.0...4.12.0]: https://github.com/ergebnis/json-normalizer/compare/4.11.0...4.12.0
+[4.12.0]: https://github.com/ergebnis/json-normalizer/releases/tag/4.12.0
+[4.12.0...4.13.0]: https://github.com/ergebnis/json-normalizer/compare/4.12.0...4.13.0
+[4.13.0]: https://github.com/ergebnis/json-normalizer/releases/tag/4.13.0
+[4.13.0...4.14.0]: https://github.com/ergebnis/json-normalizer/compare/4.13.0...4.14.0
+[4.14.0]: https://github.com/ergebnis/json-normalizer/releases/tag/4.14.0
+[4.14.0...main]: https://github.com/ergebnis/json-normalizer/compare/4.14.0...main
+
 [#1]: https://github.com/ergebnis/json-normalizer/pull/1
 [#2]: https://github.com/ergebnis/json-normalizer/pull/2
 [#3]: https://github.com/ergebnis/json-normalizer/pull/3
@@ -714,6 +766,7 @@ For a full diff see [`5d8b3e2...0.1.0`][5d8b3e2...0.1.0].
 [#723]: https://github.com/ergebnis/json-normalizer/pull/723
 [#756]: https://github.com/ergebnis/json-normalizer/pull/756
 [#757]: https://github.com/ergebnis/json-normalizer/pull/757
+[#771]: https://github.com/ergebnis/json-normalizer/pull/771
 [#772]: https://github.com/ergebnis/json-normalizer/pull/772
 [#774]: https://github.com/ergebnis/json-normalizer/pull/774
 [#775]: https://github.com/ergebnis/json-normalizer/pull/775
@@ -730,6 +783,7 @@ For a full diff see [`5d8b3e2...0.1.0`][5d8b3e2...0.1.0].
 [#802]: https://github.com/ergebnis/json-normalizer/pull/802
 [#804]: https://github.com/ergebnis/json-normalizer/pull/804
 [#805]: https://github.com/ergebnis/json-normalizer/pull/805
+[#806]: https://github.com/ergebnis/json-normalizer/pull/806
 [#813]: https://github.com/ergebnis/json-normalizer/pull/813
 [#816]: https://github.com/ergebnis/json-normalizer/pull/816
 [#819]: https://github.com/ergebnis/json-normalizer/pull/819
@@ -768,6 +822,15 @@ For a full diff see [`5d8b3e2...0.1.0`][5d8b3e2...0.1.0].
 [#1198]: https://github.com/ergebnis/json-normalizer/pull/1198
 [#1225]: https://github.com/ergebnis/json-normalizer/pull/1225
 [#1226]: https://github.com/ergebnis/json-normalizer/pull/1226
+[#1228]: https://github.com/ergebnis/json-normalizer/pull/1228
+[#1247]: https://github.com/ergebnis/json-normalizer/pull/1247
+[#1322]: https://github.com/ergebnis/json-normalizer/pull/1322
+[#1345]: https://github.com/ergebnis/json-normalizer/pull/1345
+[#1346]: https://github.com/ergebnis/json-normalizer/pull/1346
+[#1368]: https://github.com/ergebnis/json-normalizer/pull/1368
+[#1383]: https://github.com/ergebnis/json-normalizer/pull/1383
+[#1391]: https://github.com/ergebnis/json-normalizer/pull/1391
+
 [@alexis-saransig-lullabot]: https://github.com/alexis-saransig-lullabot
 [@BackEndTea]: https://github.com/BackEndTea
 [@dependabot]: https://github.com/dependabot

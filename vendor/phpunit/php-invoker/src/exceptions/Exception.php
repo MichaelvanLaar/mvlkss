@@ -11,4 +11,6 @@ namespace SebastianBergmann\Invoker;
 
 use Throwable;
 
-interface Exception extends Throwable {}
+interface Exception extends Throwable
+{
+}

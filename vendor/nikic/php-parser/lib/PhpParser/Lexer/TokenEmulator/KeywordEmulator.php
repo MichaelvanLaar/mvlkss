@@ -14,22 +14,19 @@ abstract class KeywordEmulator extends TokenEmulator {
 
     /** @param Token[] $tokens */
     protected function isKeywordContext(array $tokens, int $pos): bool {
-        $prevToken = $this->getPreviousNonSpaceToken($tokens, $pos);
+        $prevToken = $this->getPreviousNonIgnorableToken($tokens, $pos);
         if ($prevToken === null) {
             return false;
         }
-        return $prevToken->id !== \T_OBJECT_OPERATOR &&
-            $prevToken->id !== \T_NULLSAFE_OBJECT_OPERATOR;
+        return $prevToken->id !== \T_OBJECT_OPERATOR
+            && $prevToken->id !== \T_NULLSAFE_OBJECT_OPERATOR;
     }
 
     public function emulate(string $code, array $tokens): array {
         $keywordString = $this->getKeywordString();
         foreach ($tokens as $i => $token) {
-            if (
-                $token->id === T_STRING &&
-                strtolower($token->text) === $keywordString &&
-                $this->isKeywordContext($tokens, $i)
-            ) {
+            if ($token->id === T_STRING && strtolower($token->text) === $keywordString
+                    && $this->isKeywordContext($tokens, $i)) {
                 $token->id = $this->getKeywordToken();
             }
         }
@@ -38,16 +35,14 @@ abstract class KeywordEmulator extends TokenEmulator {
     }
 
     /** @param Token[] $tokens */
-    private function getPreviousNonSpaceToken(
-        array $tokens,
-        int $start,
-    ): ?Token {
+    private function getPreviousNonIgnorableToken(array $tokens, int $start): ?Token {
         for ($i = $start - 1; $i >= 0; --$i) {
-            if ($tokens[$i]->id === T_WHITESPACE) {
+            $token = $tokens[$i];
+            if ($token->id === T_WHITESPACE || $token->id == T_COMMENT || $token->id === T_DOC_COMMENT) {
                 continue;
             }
 
-            return $tokens[$i];
+            return $token;
         }
 
         return null;

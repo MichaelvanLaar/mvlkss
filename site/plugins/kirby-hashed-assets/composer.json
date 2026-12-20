@@ -28,8 +28,8 @@
   },
   "require-dev": {
     "friendsofphp/php-cs-fixer": "@stable",
-    "getkirby/cms": "^5.5",
-    "phpunit/phpunit": "^13.3"
+    "getkirby/cms": "^3.9",
+    "phpunit/phpunit": "^9.0"
   },
   "scripts": {
     "test": "phpunit",

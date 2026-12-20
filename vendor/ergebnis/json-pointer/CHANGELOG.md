@@ -6,7 +6,44 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
-For a full diff see [`3.8.0...main`][3.8.0...main].
+For a full diff see [`3.12.0...main`][3.12.0...main].
+
+## [`3.12.0`][3.12.0]
+
+For a full diff see [`3.11.0...3.12.0`][3.11.0...3.12.0].
+
+### Changed
+
+- Allowed installation on PHP 8.7 ([#604]), by [@localheinz]
+
+## [`3.11.0`][3.11.0]
+
+For a full diff see [`3.10.0...3.11.0`][3.10.0...3.11.0].
+
+### Added
+
+- Added support for PHP 8.6 ([#595]), by [@localheinz]
+
+## [`3.10.0`][3.10.0]
+
+For a full diff see [`3.9.0...3.10.0`][3.9.0...3.10.0].
+
+### Changed
+
+- Adjusted `JsonPointer` to compute its JSON string once ([#591]), by [@localheinz]
+- Adjusted `JsonPointer` to validate a JSON pointer only once ([#592]), by [@localheinz]
+
+### Fixed
+
+- Adjusted `JsonPointer` and `ReferenceToken` to reject a trailing new line ([#594]), by [@localheinz]
+
+## [`3.9.0`][3.9.0]
+
+For a full diff see [`3.8.0...3.9.0`][3.8.0...3.9.0].
+
+### Changed
+
+- Allowed installation on PHP 8.6 ([#527]), by [@localheinz]
 
 ## [`3.8.0`][3.8.0]
 
@@ -99,7 +136,7 @@ For a full diff see [`2.1.0...3.0.0`][2.1.0...3.0.0].
 
 ### Removed
 
-- Removed `JsonPointers` ([#48]), by [@localheinz]
+- Removed `JsonPointers`  ([#48]), by [@localheinz]
 
 ## [`2.1.0`][2.1.0]
 
@@ -107,7 +144,7 @@ For a full diff see [`2.0.0...2.1.0`][2.0.0...2.1.0].
 
 ### Added
 
-- Added `JsonPointers` as a value object ([#17]), by [@localheinz]
+- Added `JsonPointers` as a value object  ([#17]), by [@localheinz]
 
 ## [`2.0.0`][2.0.0]
 
@@ -121,13 +158,14 @@ For a full diff see [`1.0.0...2.0.0`][1.0.0...2.0.0].
 ### Changed
 
 - Renamed named constructors and accessors of `Exception\InvalidJsonPointer`, `JsonPointer`, and `ReferenceToken` ([#4]) and ([#5]), by [@localheinz]
-    - `Exception\InvalidJsonPointer::fromString()` to `Exception\InvalidJsonPointer::fromJsonString()`
-    - `JsonPointer::fromString()` to `JsonPointer::fromJsonString()`
-    - `JsonPointer::toString()` to `JsonPointer::toJsonString()`
-    - `ReferenceToken::fromEscapedString()` to `ReferenceToken::fromJsonString()`
-    - `ReferenceToken::fromUnescapedString()` to `ReferenceToken::fromString()`
-    - `ReferenceToken::toEscapedString()` to `ReferenceToken::toJsonString()`
-    - `ReferenceToken::toUnescapedString()` to `ReferenceToken::toString()`
+
+  - `Exception\InvalidJsonPointer::fromString()` to `Exception\InvalidJsonPointer::fromJsonString()`
+  - `JsonPointer::fromString()` to `JsonPointer::fromJsonString()`
+  - `JsonPointer::toString()` to `JsonPointer::toJsonString()`
+  - `ReferenceToken::fromEscapedString()` to `ReferenceToken::fromJsonString()`
+  - `ReferenceToken::fromUnescapedString()` to `ReferenceToken::fromString()`
+  - `ReferenceToken::toEscapedString()` to `ReferenceToken::toJsonString()`
+  - `ReferenceToken::toUnescapedString()` to `ReferenceToken::toString()`
 
 ## [`1.0.0`][1.0.0]
 
@@ -151,6 +189,7 @@ For a full diff see [`a5ba52c...1.0.0`][a5ba52c...1.0.0].
 [3.7.0]: https://github.com/ergebnis/json-pointer/releases/tag/3.7.0
 [3.7.1]: https://github.com/ergebnis/json-pointer/releases/tag/3.7.1
 [3.8.0]: https://github.com/ergebnis/json-pointer/releases/tag/3.8.0
+
 [a5ba52c...1.0.0]: https://github.com/ergebnis/json-pointer/compare/a5ba52c...1.0.0
 [1.0.0...2.0.0]: https://github.com/ergebnis/json-pointer/compare/1.0.0...2.0.0
 [2.0.0...2.1.0]: https://github.com/ergebnis/json-pointer/compare/2.0.0...2.1.0
@@ -164,7 +203,16 @@ For a full diff see [`a5ba52c...1.0.0`][a5ba52c...1.0.0].
 [3.6.0...3.7.0]: https://github.com/ergebnis/json-pointer/compare/3.6.0...3.7.0
 [3.7.0...3.7.1]: https://github.com/ergebnis/json-pointer/compare/3.7.0...3.7.1
 [3.7.1...3.8.0]: https://github.com/ergebnis/json-pointer/compare/3.7.1...3.8.0
-[3.8.0...main]: https://github.com/ergebnis/json-pointer/compare/3.8.0...main
+[3.8.0...3.9.0]: https://github.com/ergebnis/json-pointer/compare/3.8.0...3.9.0
+[3.9.0]: https://github.com/ergebnis/json-pointer/releases/tag/3.9.0
+[3.10.0]: https://github.com/ergebnis/json-pointer/releases/tag/3.10.0
+[3.9.0...3.10.0]: https://github.com/ergebnis/json-pointer/compare/3.9.0...3.10.0
+[3.10.0...3.11.0]: https://github.com/ergebnis/json-pointer/compare/3.10.0...3.11.0
+[3.11.0]: https://github.com/ergebnis/json-pointer/releases/tag/3.11.0
+[3.11.0...3.12.0]: https://github.com/ergebnis/json-pointer/compare/3.11.0...3.12.0
+[3.12.0]: https://github.com/ergebnis/json-pointer/releases/tag/3.12.0
+[3.12.0...main]: https://github.com/ergebnis/json-pointer/compare/3.12.0...main
+
 [#1]: https://github.com/ergebnis/json-pointer/pull/1
 [#2]: https://github.com/ergebnis/json-pointer/pull/2
 [#4]: https://github.com/ergebnis/json-pointer/pull/4
@@ -173,6 +221,7 @@ For a full diff see [`a5ba52c...1.0.0`][a5ba52c...1.0.0].
 [#9]: https://github.com/ergebnis/json-pointer/pull/9
 [#17]: https://github.com/ergebnis/json-pointer/pull/17
 [#48]: https://github.com/ergebnis/json-pointer/pull/48
+[#50]: https://github.com/ergebnis/json-pointer/pull/50
 [#53]: https://github.com/ergebnis/json-pointer/pull/53
 [#56]: https://github.com/ergebnis/json-pointer/pull/56
 [#57]: https://github.com/ergebnis/json-pointer/pull/57
@@ -187,4 +236,11 @@ For a full diff see [`a5ba52c...1.0.0`][a5ba52c...1.0.0].
 [#428]: https://github.com/ergebnis/json-pointer/pull/428
 [#452]: https://github.com/ergebnis/json-pointer/pull/452
 [#456]: https://github.com/ergebnis/json-pointer/pull/456
+[#527]: https://github.com/ergebnis/json-pointer/pull/527
+[#591]: https://github.com/ergebnis/json-pointer/pull/591
+[#592]: https://github.com/ergebnis/json-pointer/pull/592
+[#594]: https://github.com/ergebnis/json-pointer/pull/594
+[#595]: https://github.com/ergebnis/json-pointer/pull/595
+[#604]: https://github.com/ergebnis/json-pointer/pull/604
+
 [@localheinz]: https://github.com/localheinz

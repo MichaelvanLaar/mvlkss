@@ -1,7 +1,8 @@
-<?php declare(strict_types=1);
+<?php declare(strict_types = 1);
 namespace TheSeer\Tokenizer;
 
 class Token {
+
     /** @var int */
     private $line;
 
@@ -15,8 +16,8 @@ class Token {
      * Token constructor.
      */
     public function __construct(int $line, string $name, string $value) {
-        $this->line = $line;
-        $this->name = $name;
+        $this->line  = $line;
+        $this->name  = $name;
         $this->value = $value;
     }
 

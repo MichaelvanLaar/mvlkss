@@ -16,5 +16,6 @@ use RuntimeException;
  *
  * @internal This class is not covered by the backward compatibility promise for PHPUnit
  */
-final class InvalidJsonException extends RuntimeException implements
-    Exception {}
+final class InvalidJsonException extends RuntimeException implements Exception
+{
+}

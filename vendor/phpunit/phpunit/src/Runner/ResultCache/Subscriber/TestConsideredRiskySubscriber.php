@@ -17,9 +17,10 @@ use PHPUnit\Event\Test\ConsideredRiskySubscriber;
  *
  * @internal This class is not covered by the backward compatibility promise for PHPUnit
  */
-final readonly class TestConsideredRiskySubscriber extends Subscriber implements
-    ConsideredRiskySubscriber {
-    public function notify(ConsideredRisky $event): void {
+final readonly class TestConsideredRiskySubscriber extends Subscriber implements ConsideredRiskySubscriber
+{
+    public function notify(ConsideredRisky $event): void
+    {
         $this->handler()->testConsideredRisky($event);
     }
 }

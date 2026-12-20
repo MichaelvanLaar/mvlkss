@@ -1,5 +1,24 @@
 [PHP Simple HTML Dom - upcoming]
 
+[PHP Simple HTML Dom v5.1.2 - 2026-12-18]
+1: fix: the Composer dist archive no longer ships the "bin/agent-loop" dev wrapper and other dev-only files (".agent-loop", "build", "docs", ".github", "tools", "infection.json5", "renovate.json")
+
+[PHP Simple HTML Dom v5.1.1 - 2026-12-17]
+1: "HtmlDomParser" -> fix libxml2 >= 2.14 (e.g. ubuntu-26.04): remove the internal "<?xml encoding=...?>" UTF-8 hack also when libxml2 parsed it as a bogus comment, so "<!--?xml encoding="UTF-8" ?-->" no longer leaks into html(), find('comment') and node mutations
+2: "HtmlDomParser" -> keep attribute values with a literal double quote valid in html(): libxml2 >= 2.14 serializes them as "&quot;", which the entity decoding turned into broken HTML (data-json="{"key":"value"}"); they are single-quoted again as with older libxml2, and a value with both quote types keeps "&quot;" (this was broken with every libxml2 version)
+3: "HtmlDomParser" -> add the internal UTF-8 hack only for valid UTF-8 input: with libxml2 >= 2.14 it made libxml replace every non-UTF-8 byte with U+FFFD (data loss for e.g. ISO-8859-1 / windows-1252 input, which is decoded correctly again); with older libxml2 the only visible change is that invalid UTF-8 input is decoded consistently as windows-1252 / ISO-8859-1 (the old fallback mis-decoded the first invalid byte)
+4: tests: pin the HTML5 tokenizer results of libxml2 >= 2.14 for malformed tags ('<div">' is an element named 'div"', '<a <a href>' keeps the attribute '<a', as in browsers)
+
+[PHP Simple HTML Dom v5.1.0 - 2026-10-04]
+1: add "Html5DomParser": strict HTML5 parsing on PHP >= 8.4 via "\Dom\HTMLDocument", as its own class next to "HtmlDomParser" and with the same API layout
+2: "Html5DomParser" -> never silently falls back to libxml; use "isHtml5ParserSupported()" before selecting it on older runtimes; HTML-valid / XML-invalid attribute names are bridged through collision-safe placeholders and restored through the public HTML API
+3: "Html5DomParser" -> only reverses output placeholders its backend actually created, preserving literal legacy protection tokens such as "%5B%5B" and "%40"
+4: "HtmlDomParser" -> unchanged behavior; it only gained protected backend / serialization extension points used by Html5DomParser
+5: add "tests/Html5DomParserCompatibilityTest.php": the HtmlDomParser test suite run against Html5DomParser, with every intentional HTML5 difference pinned
+6: add "build/benchmark_html5_parser.php" to compare both parsers using the PR #146 method (interleaved samples, discarded warm-up, median, phase timings, peak memory)
+7: "Html5DomParser" -> preserve HTML5 fragment context for node string mutations such as table rows and select options; unsafe document/template/foreign contexts retain the legacy mutation path
+8: re-check final HTML5 performance on PHP 8.4 / 8.5 after SHD-2 and SHD-3: aggregate factor remains 0.84 vs. HtmlDomParser; document focused bridge / fragment costs in "docs/html5-parser-performance.md"
+
 [PHP Simple HTML Dom v5.0.0 - 2026-04-21]
 1: BREAKING: require PHP >= 7.1.0 and drop PHP 7.0 support
 2: BREAKING / compatibility: nested "find*()" now returns live scoped nodes, so mutating nested results via "delete()" / "remove()" updates the original DOM

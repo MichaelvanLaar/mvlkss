@@ -17,17 +17,18 @@ use Composer\Semver\Constraint\ConstraintInterface;
 /**
  * Helper class to evaluate constraint by compiling and reusing the code to evaluate
  */
-class CompilingMatcher {
+class CompilingMatcher
+{
     /**
      * @var array
-     * @phpstan-var array<string, callable>
+     * @phpstan-var array<Constraint::OP_*, array<int|string, callable|null>>
      */
-    private static $compiledCheckerCache = [];
+    private static $compiledCheckerCache = array();
     /**
      * @var array
-     * @phpstan-var array<string, bool>
+     * @phpstan-var array<Constraint::OP_*, array<string, array<int|string, bool>>>
      */
-    private static $resultCache = [];
+    private static $resultCache = array();
 
     /** @var bool */
     private static $enabled;
@@ -35,23 +36,24 @@ class CompilingMatcher {
     /**
      * @phpstan-var array<Constraint::OP_*, Constraint::STR_OP_*>
      */
-    private static $transOpInt = [
+    private static $transOpInt = array(
         Constraint::OP_EQ => Constraint::STR_OP_EQ,
         Constraint::OP_LT => Constraint::STR_OP_LT,
         Constraint::OP_LE => Constraint::STR_OP_LE,
         Constraint::OP_GT => Constraint::STR_OP_GT,
         Constraint::OP_GE => Constraint::STR_OP_GE,
         Constraint::OP_NE => Constraint::STR_OP_NE,
-    ];
+    );
 
     /**
      * Clears the memoization cache once you are done
      *
      * @return void
      */
-    public static function clear() {
-        self::$resultCache = [];
-        self::$compiledCheckerCache = [];
+    public static function clear()
+    {
+        self::$resultCache = array();
+        self::$compiledCheckerCache = array();
     }
 
     /**
@@ -64,43 +66,31 @@ class CompilingMatcher {
      *
      * @return bool
      */
-    public static function match(
-        ConstraintInterface $constraint,
-        $operator,
-        $version,
-    ) {
-        $resultCacheKey = $operator . $constraint . ";" . $version;
+    public static function match(ConstraintInterface $constraint, $operator, $version)
+    {
+        $constraintString = (string) $constraint;
+        // Resolve the operator and constraint cache bucket once, so each read or write below
+        // only needs to look up the version. Using a reference avoids repeating both outer
+        // array lookups and ensures new results are stored in the static cache, not a local copy.
+        $resultCache = &self::$resultCache[$operator][$constraintString];
 
-        if (isset(self::$resultCache[$resultCacheKey])) {
-            return self::$resultCache[$resultCacheKey];
+        if (isset($resultCache[$version])) {
+            return $resultCache[$version];
         }
 
         if (self::$enabled === null) {
-            self::$enabled = !\in_array(
-                "eval",
-                explode(",", (string) ini_get("disable_functions")),
-                true,
-            );
+            self::$enabled = !\in_array('eval', explode(',', (string) ini_get('disable_functions')), true);
         }
         if (!self::$enabled) {
-            return self::$resultCache[$resultCacheKey] = $constraint->matches(
-                new Constraint(self::$transOpInt[$operator], $version),
-            );
+            return $resultCache[$version] = $constraint->matches(new Constraint(self::$transOpInt[$operator], $version));
         }
 
-        $cacheKey = $operator . $constraint;
-        if (!isset(self::$compiledCheckerCache[$cacheKey])) {
+        $compiledCheckerCache = &self::$compiledCheckerCache[$operator][$constraintString];
+        if (null === $compiledCheckerCache) {
             $code = $constraint->compile($operator);
-            self::$compiledCheckerCache[$cacheKey] = $function = eval(
-                'return function($v, $b){return ' . $code . ";};"
-            );
-        } else {
-            $function = self::$compiledCheckerCache[$cacheKey];
+            $compiledCheckerCache = eval('return function($v, $b){return '.$code.';};');
         }
 
-        return self::$resultCache[$resultCacheKey] = $function(
-            $version,
-            strpos($version, "dev-") === 0,
-        );
+        return $resultCache[$version] = $compiledCheckerCache($version, strpos($version, 'dev-') === 0);
     }
 }

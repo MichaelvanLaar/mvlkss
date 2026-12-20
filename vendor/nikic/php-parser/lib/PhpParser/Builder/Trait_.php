@@ -21,9 +21,9 @@ class Trait_ extends Declaration {
     protected array $attributeGroups = [];
 
     /**
-     * Creates an interface builder.
+     * Creates a trait builder.
      *
-     * @param string $name Name of the interface
+     * @param string $name Name of the trait
      */
     public function __construct(string $name) {
         $this->name = $name;
@@ -48,9 +48,7 @@ class Trait_ extends Declaration {
         } elseif ($stmt instanceof Stmt\ClassConst) {
             $this->constants[] = $stmt;
         } else {
-            throw new \LogicException(
-                sprintf('Unexpected node of type "%s"', $stmt->getType()),
-            );
+            throw new \LogicException(sprintf('Unexpected node of type "%s"', $stmt->getType()));
         }
 
         return $this;
@@ -64,9 +62,7 @@ class Trait_ extends Declaration {
      * @return $this The builder instance (for fluid interface)
      */
     public function addAttribute($attribute) {
-        $this->attributeGroups[] = BuilderHelpers::normalizeAttribute(
-            $attribute,
-        );
+        $this->attributeGroups[] = BuilderHelpers::normalizeAttribute($attribute);
 
         return $this;
     }
@@ -78,17 +74,10 @@ class Trait_ extends Declaration {
      */
     public function getNode(): PhpParser\Node {
         return new Stmt\Trait_(
-            $this->name,
-            [
-                "stmts" => array_merge(
-                    $this->uses,
-                    $this->constants,
-                    $this->properties,
-                    $this->methods,
-                ),
-                "attrGroups" => $this->attributeGroups,
-            ],
-            $this->attributes,
+            $this->name, [
+                'stmts' => array_merge($this->uses, $this->constants, $this->properties, $this->methods),
+                'attrGroups' => $this->attributeGroups,
+            ], $this->attributes
         );
     }
 }

@@ -22,27 +22,27 @@
     "security": "https://github.com/ergebnis/json-schema-validator/blob/main/.github/SECURITY.md"
   },
   "require": {
-    "php": "~7.4.0 || ~8.0.0 || ~8.1.0 || ~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0",
+    "php": "~7.4.0 || ~8.0.0 || ~8.1.0 || ~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0 || ~8.7.0",
     "ext-json": "*",
     "ergebnis/json": "^1.2.0",
     "ergebnis/json-pointer": "^3.4.0",
     "justinrainbow/json-schema": "^5.2.12 || ^6.0.0"
   },
   "require-dev": {
-    "ergebnis/composer-normalize": "^2.44.0",
-    "ergebnis/data-provider": "^3.3.0",
-    "ergebnis/license": "^2.5.0",
-    "ergebnis/php-cs-fixer-config": "^6.37.0",
-    "ergebnis/phpunit-slow-test-detector": "^2.16.1",
+    "ergebnis/data-provider": "^3.7.1",
+    "ergebnis/license": "^2.9.0",
+    "ergebnis/php-cs-fixer-config": "^6.64.3",
+    "ergebnis/phpunit-slow-test-detector": "^2.27.0",
+    "ergebnis/rector-rules": "^1.19.0",
     "fakerphp/faker": "^1.24.0",
     "infection/infection": "~0.26.6",
     "phpstan/extension-installer": "^1.4.3",
-    "phpstan/phpstan": "^1.12.10",
-    "phpstan/phpstan-deprecation-rules": "^1.2.1",
-    "phpstan/phpstan-phpunit": "^1.4.0",
-    "phpstan/phpstan-strict-rules": "^1.6.1",
+    "phpstan/phpstan": "^2.3.6",
+    "phpstan/phpstan-deprecation-rules": "^2.0.5",
+    "phpstan/phpstan-phpunit": "^2.1.2",
+    "phpstan/phpstan-strict-rules": "^2.1.1",
     "phpunit/phpunit": "^9.6.20",
-    "rector/rector": "^1.2.10"
+    "rector/rector": "^2.8.4"
   },
   "autoload": {
     "psr-4": {
@@ -56,11 +56,13 @@
   },
   "config": {
     "allow-plugins": {
-      "ergebnis/composer-normalize": true,
       "infection/extension-installer": true,
       "phpstan/extension-installer": true
     },
     "audit": {
+      "ignore": {
+        "CVE-2026-24765": "This package needs to support versions of phpunit/phpunit affected by this vulnerability."
+      },
       "abandoned": "report"
     },
     "platform": {
@@ -71,7 +73,7 @@
   },
   "extra": {
     "branch-alias": {
-      "dev-main": "4.6-dev"
+      "dev-main": "4.8-dev"
     },
     "composer-normalize": {
       "indent-size": 2,

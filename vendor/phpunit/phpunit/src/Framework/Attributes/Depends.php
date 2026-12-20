@@ -17,7 +17,8 @@ use Attribute;
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise for PHPUnit
  */
 #[Attribute(Attribute::TARGET_METHOD | Attribute::IS_REPEATABLE)]
-final readonly class Depends {
+final readonly class Depends
+{
     /**
      * @var non-empty-string
      */
@@ -26,14 +27,16 @@ final readonly class Depends {
     /**
      * @param non-empty-string $methodName
      */
-    public function __construct(string $methodName) {
+    public function __construct(string $methodName)
+    {
         $this->methodName = $methodName;
     }
 
     /**
      * @return non-empty-string
      */
-    public function methodName(): string {
+    public function methodName(): string
+    {
         return $this->methodName;
     }
 }

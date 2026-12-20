@@ -9,7 +9,7 @@
 
 [![Latest Stable Version](https://poser.pugx.org/ergebnis/composer-normalize/v/stable)](https://packagist.org/packages/ergebnis/composer-normalize)
 [![Total Downloads](https://poser.pugx.org/ergebnis/composer-normalize/downloads)](https://packagist.org/packages/ergebnis/composer-normalize)
-[![Monthly Downloads](http://poser.pugx.org/ergebnis/composer-normalize/d/monthly)](https://packagist.org/packages/ergebnis/composer-normalize)
+[![Monthly Downloads](https://poser.pugx.org/ergebnis/composer-normalize/d/monthly)](https://packagist.org/packages/ergebnis/composer-normalize)
 
 This project provides a [`composer`](https://getcomposer.org) plugin for normalizing [`composer.json`](https://getcomposer.org/doc/04-schema.md).
 
@@ -500,8 +500,6 @@ The maintainers of this project ask contributors to follow the [code of conduct]
 
 The maintainers of this project provide limited support.
 
-You can support the maintenance of this project by [sponsoring @ergebnis](https://github.com/sponsors/ergebnis).
-
 ## PHP Version Support Policy
 
 This project currently supports the following PHP versions:
@@ -513,6 +511,9 @@ This project currently supports the following PHP versions:
 - [PHP 8.3](https://www.php.net/releases/#8.3.0)
 - [PHP 8.4](https://www.php.net/releases/#8.4.0)
 - [PHP 8.5](https://www.php.net/releases/#8.5.0)
+- [PHP 8.6](https://www.php.net/releases/#8.6.0)
+
+The maintainers of this project _may_ allow installation on a PHP version as soon as they become aware of it, but do not support it before its initial release.
 
 The maintainers of this project add support for a PHP version following its initial release and _may_ drop support for a PHP version when it has reached its [end of life](https://www.php.net/supported-versions.php).
 
@@ -526,4 +527,4 @@ This project uses the [MIT license](LICENSE.md).
 
 ## Social
 
-Follow [@localheinz](https://twitter.com/intent/follow?screen_name=localheinz) and [@ergebnis](https://twitter.com/intent/follow?screen_name=ergebnis) on Twitter.
+Follow [@localheinz](https://x.com/intent/follow?screen_name=localheinz) and [@ergebnis](https://x.com/intent/follow?screen_name=ergebnis) on X.

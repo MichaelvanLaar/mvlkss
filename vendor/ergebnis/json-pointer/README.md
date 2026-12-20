@@ -1,15 +1,15 @@
 # json-pointer
 
-[![Integrate](https://github.com/ergebnis/json-pointer/workflows/Integrate/badge.svg)](https://github.com/ergebnis/json-pointer/actions)
-[![Merge](https://github.com/ergebnis/json-pointer/workflows/Merge/badge.svg)](https://github.com/ergebnis/json-pointer/actions)
-[![Release](https://github.com/ergebnis/json-pointer/workflows/Release/badge.svg)](https://github.com/ergebnis/json-pointer/actions)
-[![Renew](https://github.com/ergebnis/json-pointer/workflows/Renew/badge.svg)](https://github.com/ergebnis/json-pointer/actions)
+[![Integrate](https://github.com/ergebnis/json-pointer/actions/workflows/integrate.yaml/badge.svg?branch=main)](https://github.com/ergebnis/json-pointer/actions/workflows/integrate.yaml)
+[![Merge](https://github.com/ergebnis/json-pointer/actions/workflows/merge.yaml/badge.svg)](https://github.com/ergebnis/json-pointer/actions/workflows/merge.yaml)
+[![Release](https://github.com/ergebnis/json-pointer/actions/workflows/release.yaml/badge.svg)](https://github.com/ergebnis/json-pointer/actions/workflows/release.yaml)
+[![Renew](https://github.com/ergebnis/json-pointer/actions/workflows/renew.yaml/badge.svg)](https://github.com/ergebnis/json-pointer/actions/workflows/renew.yaml)
 
 [![Code Coverage](https://codecov.io/gh/ergebnis/json-pointer/branch/main/graph/badge.svg)](https://codecov.io/gh/ergebnis/json-pointer)
 
 [![Latest Stable Version](https://poser.pugx.org/ergebnis/json-pointer/v/stable)](https://packagist.org/packages/ergebnis/json-pointer)
 [![Total Downloads](https://poser.pugx.org/ergebnis/json-pointer/downloads)](https://packagist.org/packages/ergebnis/json-pointer)
-[![Monthly Downloads](http://poser.pugx.org/ergebnis/json-pointer/d/monthly)](https://packagist.org/packages/ergebnis/json-pointer)
+[![Monthly Downloads](https://poser.pugx.org/ergebnis/json-pointer/d/monthly)](https://packagist.org/packages/ergebnis/json-pointer)
 
 This project provides a [`composer`](https://getcomposer.org) package with an abstraction of a [JSON pointer](https://datatracker.ietf.org/doc/html/rfc6901).
 
@@ -34,10 +34,10 @@ declare(strict_types=1);
 
 use Ergebnis\Json\Pointer;
 
-$referenceToken = Pointer\ReferenceToken::fromString("foo/9000/😆");
+$referenceToken = Pointer\ReferenceToken::fromString('foo/9000/😆');
 
-$referenceToken->toJsonString(); // 'foo~19000~😆'
-$referenceToken->toString(); // 'foo/9000/😆'
+$referenceToken->toJsonString();                  // 'foo~19000~😆'
+$referenceToken->toString();                      // 'foo/9000/😆'
 $referenceToken->toUriFragmentIdentifierString(); // 'foo~19000~1%F0%9F%98%86'
 ```
 
@@ -50,10 +50,10 @@ declare(strict_types=1);
 
 use Ergebnis\Json\Pointer;
 
-$referenceToken = Pointer\ReferenceToken::fromJsonString("foo~19000~😆");
+$referenceToken = Pointer\ReferenceToken::fromJsonString('foo~19000~😆');
 
-$referenceToken->toJsonString(); // 'foo~19000~😆'
-$referenceToken->toString(); // 'foo/9000/😆'
+$referenceToken->toJsonString();                  // 'foo~19000~😆'
+$referenceToken->toString();                      // 'foo/9000/😆'
 $referenceToken->toUriFragmentIdentifierString(); // 'foo~19000~1%F0%9F%98%86'
 ```
 
@@ -66,12 +66,10 @@ declare(strict_types=1);
 
 use Ergebnis\Json\Pointer;
 
-$referenceToken = Pointer\ReferenceToken::fromUriFragmentIdentifierString(
-    "foo~19000~1%F0%9F%98%86",
-);
+$referenceToken = Pointer\ReferenceToken::fromUriFragmentIdentifierString('foo~19000~1%F0%9F%98%86');
 
-$referenceToken->toJsonString(); // 'foo~19000~😆'
-$referenceToken->toString(); // 'foo/9000/😆'
+$referenceToken->toJsonString();                  // 'foo~19000~😆'
+$referenceToken->toString();                      // 'foo/9000/😆'
 $referenceToken->toUriFragmentIdentifierString(); // 'foo~19000~1%F0%9F%98%86'
 ```
 
@@ -86,8 +84,8 @@ use Ergebnis\Json\Pointer;
 
 $referenceToken = Pointer\ReferenceToken::fromInt(9001);
 
-$referenceToken->toJsonString(); // '9001'
-$referenceToken->toString(); // '9001'
+$referenceToken->toJsonString();                  // '9001'
+$referenceToken->toString();                      // '9001'
 $referenceToken->toUriFragmentIdentifierString(); // '9001'
 ```
 
@@ -100,11 +98,11 @@ declare(strict_types=1);
 
 use Ergebnis\Json\Pointer;
 
-$one = Pointer\ReferenceToken::fromString("foo/bar");
-$two = Pointer\ReferenceToken::fromJsonString("foo~1bar");
-$three = Pointer\ReferenceToken::fromString("foo/9000");
+$one = Pointer\ReferenceToken::fromString('foo/bar');
+$two = Pointer\ReferenceToken::fromJsonString('foo~1bar');
+$three = Pointer\ReferenceToken::fromString('foo/9000');
 
-$one->equals($two); // true
+$one->equals($two);   // true
 $one->equals($three); // false
 ```
 
@@ -121,7 +119,7 @@ use Ergebnis\Json\Pointer;
 
 $jsonPointer = Pointer\JsonPointer::document();
 
-$jsonPointer->toJsonString(); // ''
+$jsonPointer->toJsonString();                  // ''
 $jsonPointer->toUriFragmentIdentifierString(); // '#'
 ```
 
@@ -134,9 +132,9 @@ declare(strict_types=1);
 
 use Ergebnis\Json\Pointer;
 
-$jsonPointer = Pointer\JsonPointer::fromJsonString("/foo/bar/😆");
+$jsonPointer = Pointer\JsonPointer::fromJsonString('/foo/bar/😆');
 
-$jsonPointer->toJsonString(); // '/foo/bar/😆'
+$jsonPointer->toJsonString();                  // '/foo/bar/😆'
 $jsonPointer->toUriFragmentIdentifierString(); // '#/foo/bar/%F0%9F%98%86'
 ```
 
@@ -149,11 +147,9 @@ declare(strict_types=1);
 
 use Ergebnis\Json\Pointer;
 
-$jsonPointer = Pointer\JsonPointer::fromUriFragmentIdentifierString(
-    "#/foo/bar/%F0%9F%98%86",
-);
+$jsonPointer = Pointer\JsonPointer::fromUriFragmentIdentifierString('#/foo/bar/%F0%9F%98%86');
 
-$jsonPointer->toJsonString(); // '/foo/bar/😆'
+$jsonPointer->toJsonString();                  // '/foo/bar/😆'
 $jsonPointer->toUriFragmentIdentifierString(); // '#/foo/bar/%F0%9F%98%86'
 ```
 
@@ -167,13 +163,13 @@ declare(strict_types=1);
 use Ergebnis\Json\Pointer;
 
 $referenceTokens = [
-    Pointer\ReferenceToken::fromString("foo"),
-    Pointer\ReferenceToken::fromString("bar"),
+    Pointer\ReferenceToken::fromString('foo'),
+    Pointer\ReferenceToken::fromString('bar'),
 ];
 
 $jsonPointer = Pointer\JsonPointer::fromReferenceTokens(...$referenceTokens);
 
-$jsonPointer->toJsonString(); // '/foo/bar'
+$jsonPointer->toJsonString();                  // '/foo/bar'
 $jsonPointer->toUriFragmentIdentifierString(); // '#/foo/bar'
 ```
 
@@ -186,11 +182,11 @@ declare(strict_types=1);
 
 use Ergebnis\Json\Pointer;
 
-$one = Pointer\JsonPointer::fromJsonString("/foo/bar");
-$two = Pointer\JsonPointer::fromJsonString("/foo~1bar");
-$three = Pointer\JsonPointer::fromUriFragmentIdentifierString("#/foo/bar");
+$one = Pointer\JsonPointer::fromJsonString('/foo/bar');
+$two = Pointer\JsonPointer::fromJsonString('/foo~1bar');
+$three = Pointer\JsonPointer::fromUriFragmentIdentifierString('#/foo/bar');
 
-$one->equals($two); // false
+$one->equals($two);   // false
 $one->equals($three); // true
 ```
 
@@ -203,13 +199,13 @@ declare(strict_types=1);
 
 use Ergebnis\Json\Pointer;
 
-$jsonPointer = Pointer\JsonPointer::fromJsonString("/foo/bar");
+$jsonPointer = Pointer\JsonPointer::fromJsonString('/foo/bar');
 
-$referenceToken = Pointer\ReferenceToken::fromString("baz");
+$referenceToken = Pointer\ReferenceToken::fromString('baz');
 
 $newJsonPointer = $jsonPointer->append($referenceToken);
 
-$newJsonPointer->toJsonString(); // '/foo/bar/baz'
+$newJsonPointer->toJsonString();                  // '/foo/bar/baz'
 $newJsonPointer->toUriFragmentIdentifierString(); // '#foo/bar/baz'
 ```
 
@@ -226,8 +222,8 @@ use Ergebnis\Json\Pointer;
 
 $specification = Pointer\Specification::always();
 
-$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString("/foo")); // true
-$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString("/foo/bar")); // true
+$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString('/foo'));     // true
+$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString('/foo/bar')); // true
 ```
 
 You can create a `Specification` that is satisfied when a closure returns `true` for a `JsonPointer`:
@@ -239,14 +235,12 @@ declare(strict_types=1);
 
 use Ergebnis\Json\Pointer;
 
-$specification = Pointer\Specification::closure(static function (
-    Pointer\JsonPointer $jsonPointer,
-) {
-    return $jsonPointer->toJsonString() === "/foo/bar";
+$specification = Pointer\Specification::closure(static function (Pointer\JsonPointer $jsonPointer) {
+    return $jsonPointer->toJsonString() === '/foo/bar';
 });
 
-$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString("/foo")); // false
-$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString("/foo/bar")); // true
+$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString('/foo'));     // false
+$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString('/foo/bar')); // true
 ```
 
 You can create a `Specification` that is satisfied when a `JsonPointer` equals another `JsonPointer`:
@@ -258,12 +252,10 @@ declare(strict_types=1);
 
 use Ergebnis\Json\Pointer;
 
-$specification = Pointer\Specification::equals(
-    Pointer\JsonPointer::fromJsonString("/foo/bar"),
-);
+$specification = Pointer\Specification::equals(Pointer\JsonPointer::fromJsonString('/foo/bar'));
 
-$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString("/foo")); // false
-$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString("/foo/bar")); // true
+$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString('/foo'));     // false
+$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString('/foo/bar')); // true
 ```
 
 You can create a `Specification` that is never satisfied by a `JsonPointer`:
@@ -277,8 +269,8 @@ use Ergebnis\Json\Pointer;
 
 $specification = Pointer\Specification::never();
 
-$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString("/foo")); // false
-$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString("/foo/bar")); // false
+$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString('/foo'));     // false
+$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString('/foo/bar')); // false
 ```
 
 You can create a `Specification` that is satisfied when another `Specification` is not satisfied by a `JsonPointer`:
@@ -290,14 +282,10 @@ declare(strict_types=1);
 
 use Ergebnis\Json\Pointer;
 
-$specification = Pointer\Specification::not(
-    Pointer\Specification::equals(
-        Pointer\JsonPointer::fromJsonString("/foo/bar"),
-    ),
-);
+$specification = Pointer\Specification::not(Pointer\Specification::equals(Pointer\JsonPointer::fromJsonString('/foo/bar')));
 
-$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString("/foo")); // true
-$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString("/foo/bar")); // false
+$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString('/foo'));     // true
+$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString('/foo/bar')); // false
 ```
 
 You can compose `Specification`s to find out if a `JsonPointer` satisfies any of them:
@@ -310,20 +298,16 @@ declare(strict_types=1);
 use Ergebnis\Json\Pointer;
 
 $specification = Pointer\Specification::anyOf(
-    Pointer\Specification::closure(static function (
-        Pointer\JsonPointer $jsonPointer,
-    ) {
-        return $jsonPointer->toJsonString() === "/foo/bar";
+    Pointer\Specification::closure(static function(Pointer\JsonPointer $jsonPointer) {
+        return $jsonPointer->toJsonString() === '/foo/bar';
     }),
-    Pointer\Specification::equals(
-        Pointer\JsonPointer::fromJsonString("/foo/baz"),
-    ),
+    Pointer\Specification::equals(Pointer\JsonPointer::fromJsonString('/foo/baz')),
     Pointer\Specification::never(),
 );
 
-$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString("/foo")); // false
-$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString("/foo/bar")); // true
-$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString("/foo/baz")); // true
+$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString('/foo'));     // false
+$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString('/foo/bar')); // true
+$specification->isSatisfiedBy(Pointer\JsonPointer::fromJsonString('/foo/baz')); // true
 ```
 
 ## Changelog
@@ -342,13 +326,22 @@ The maintainers of this project ask contributors to follow the [code of conduct]
 
 The maintainers of this project provide limited support.
 
-You can support the maintenance of this project by [sponsoring @ergebnis](https://github.com/sponsors/ergebnis).
-
 ## PHP Version Support Policy
 
-This project supports PHP versions with [active and security support](https://www.php.net/supported-versions.php).
+This project currently supports the following PHP versions:
 
-The maintainers of this project add support for a PHP version following its initial release and drop support for a PHP version when it has reached the end of security support.
+- [PHP 7.4](https://www.php.net/releases/#7.4.0) (has reached its end of life on November 28, 2022)
+- [PHP 8.0](https://www.php.net/releases/#8.0.0) (has reached its end of life on November 26, 2023)
+- [PHP 8.1](https://www.php.net/releases/#8.1.0) (has reached its end of life on December 31, 2025)
+- [PHP 8.2](https://www.php.net/releases/#8.2.0)
+- [PHP 8.3](https://www.php.net/releases/#8.3.0)
+- [PHP 8.4](https://www.php.net/releases/#8.4.0)
+- [PHP 8.5](https://www.php.net/releases/#8.5.0)
+- [PHP 8.6](https://www.php.net/releases/#8.6.0)
+
+The maintainers of this project _may_ allow installation on a PHP version as soon as they become aware of it, but do not support it before its initial release.
+
+The maintainers of this project add support for a PHP version following its initial release and _may_ drop support for a PHP version when it has reached its [end of life](https://www.php.net/supported-versions.php).
 
 ## Security Policy
 
@@ -360,4 +353,4 @@ This project uses the [MIT license](LICENSE.md).
 
 ## Social
 
-Follow [@localheinz](https://twitter.com/intent/follow?screen_name=localheinz) and [@ergebnis](https://twitter.com/intent/follow?screen_name=ergebnis) on Twitter.
+Follow [@localheinz](https://x.com/intent/follow?screen_name=localheinz) and [@ergebnis](https://x.com/intent/follow?screen_name=ergebnis) on X.

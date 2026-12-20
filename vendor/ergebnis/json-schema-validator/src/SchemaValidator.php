@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Copyright (c) 2021-2025 Andreas Möller
+ * Copyright (c) 2021-2026 Andreas Möller
  *
  * For the full copyright and license information, please view
  * the LICENSE.md file that was distributed with this source code.
@@ -22,16 +22,20 @@ use JsonSchema\SchemaStorage;
 use JsonSchema\Uri;
 use JsonSchema\Validator;
 
-final class SchemaValidator {
+final class SchemaValidator
+{
     /**
      * @throws CanNotResolve
      */
     public function validate(
         Json $json,
         Json $schema,
-        Pointer\JsonPointer $jsonPointer,
+        Pointer\JsonPointer $jsonPointer
     ): ValidationResult {
-        $schemaDecoded = \json_decode($schema->toString(), false);
+        $schemaDecoded = \json_decode(
+            $schema->toString(),
+            false,
+        );
 
         $uriRetriever = new Uri\UriRetriever();
 
@@ -53,23 +57,28 @@ final class SchemaValidator {
             new Uri\UriResolver(),
         );
 
-        $validator = new Validator(
-            new Constraints\Factory($schemaStorage, $uriRetriever),
+        $validator = new Validator(new Constraints\Factory(
+            $schemaStorage,
+            $uriRetriever,
+        ));
+
+        $jsonDecoded = \json_decode(
+            $json->toString(),
+            false,
         );
 
-        $jsonDecoded = \json_decode($json->toString(), false);
-
-        $validator->validate($jsonDecoded, $schemaDecoded);
+        $validator->validate(
+            $jsonDecoded,
+            $schemaDecoded,
+        );
 
         /** @var array<int, array> $originalErrors */
         $originalErrors = $validator->getErrors();
 
-        $validationErrors = \array_map(static function (
-            array $error,
-        ): ValidationError {
+        $validationErrors = \array_map(static function (array $error): ValidationError {
             return ValidationError::create(
-                Pointer\JsonPointer::fromJsonString($error["pointer"]),
-                Message::fromString($error["message"]),
+                Pointer\JsonPointer::fromJsonString($error['pointer']),
+                Message::fromString($error['message']),
             );
         }, $originalErrors);
 

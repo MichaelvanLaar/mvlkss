@@ -18,13 +18,19 @@ namespace Ergebnis\Json\Pointer;
  *
  * @see https://datatracker.ietf.org/doc/html/rfc6901
  */
-final class JsonPointer {
+final class JsonPointer
+{
     /**
      * @var array<int, ReferenceToken>
      */
     private array $referenceTokens;
+    private string $jsonString;
 
-    private function __construct(ReferenceToken ...$referenceTokens) {
+    private function __construct(
+        string $jsonString,
+        ReferenceToken ...$referenceTokens
+    ) {
+        $this->jsonString = $jsonString;
         $this->referenceTokens = $referenceTokens;
     }
 
@@ -34,26 +40,41 @@ final class JsonPointer {
      *
      * @throws Exception\InvalidJsonPointer
      */
-    public static function fromJsonString(string $value): self {
+    public static function fromJsonString(string $value): self
+    {
         if (1 !== \preg_match(Pattern::JSON_STRING_JSON_POINTER, $value)) {
             throw Exception\InvalidJsonPointer::fromJsonString($value);
         }
 
-        $jsonStringValues = \array_slice(\explode("/", $value), 1);
+        $jsonStringValues = \array_slice(
+            \explode('/', $value),
+            1,
+        );
 
         return new self(
-            ...\array_map(static function (
-                string $jsonStringValue,
-            ): ReferenceToken {
-                return ReferenceToken::fromJsonString($jsonStringValue);
+            $value,
+            ...\array_map(static function (string $jsonStringValue): ReferenceToken {
+                return ReferenceToken::fromString(\str_replace(
+                    [
+                        '~1',
+                        '~0',
+                    ],
+                    [
+                        '/',
+                        '~',
+                    ],
+                    $jsonStringValue,
+                ));
             }, $jsonStringValues),
         );
     }
 
-    public static function fromReferenceTokens(
-        ReferenceToken ...$referenceTokens,
-    ): self {
-        return new self(...$referenceTokens);
+    public static function fromReferenceTokens(ReferenceToken ...$referenceTokens): self
+    {
+        return new self(
+            self::jsonStringFromReferenceTokens(...$referenceTokens),
+            ...$referenceTokens,
+        );
     }
 
     /**
@@ -63,88 +84,101 @@ final class JsonPointer {
      *
      * @throws Exception\InvalidJsonPointer
      */
-    public static function fromUriFragmentIdentifierString(
-        string $value,
-    ): self {
-        if (
-            1 !==
-            \preg_match(Pattern::URI_FRAGMENT_IDENTIFIER_JSON_POINTER, $value)
-        ) {
+    public static function fromUriFragmentIdentifierString(string $value): self
+    {
+        if (1 !== \preg_match(Pattern::URI_FRAGMENT_IDENTIFIER_JSON_POINTER, $value)) {
             throw Exception\InvalidJsonPointer::fromJsonString($value);
         }
 
         $uriFragmentIdentifierStringValues = \array_slice(
-            \explode("/", $value),
+            \explode('/', $value),
             1,
         );
 
+        $referenceTokens = \array_map(static function (string $uriFragmentIdentifierStringValue): ReferenceToken {
+            return ReferenceToken::fromString(\str_replace(
+                [
+                    '~1',
+                    '~0',
+                ],
+                [
+                    '/',
+                    '~',
+                ],
+                \rawurldecode($uriFragmentIdentifierStringValue),
+            ));
+        }, $uriFragmentIdentifierStringValues);
+
         return new self(
-            ...\array_map(static function (
-                string $uriFragmentIdentifierStringValue,
-            ): ReferenceToken {
-                return ReferenceToken::fromUriFragmentIdentifierString(
-                    $uriFragmentIdentifierStringValue,
-                );
-            }, $uriFragmentIdentifierStringValues),
+            self::jsonStringFromReferenceTokens(...$referenceTokens),
+            ...$referenceTokens,
         );
     }
 
-    public static function document(): self {
-        return new self();
+    public static function document(): self
+    {
+        return new self('');
     }
 
-    public function append(ReferenceToken $referenceToken): self {
+    public function append(ReferenceToken $referenceToken): self
+    {
         $referenceTokens = $this->referenceTokens;
 
         $referenceTokens[] = $referenceToken;
 
-        return new self(...$referenceTokens);
-    }
-
-    public function toJsonString(): string {
-        if ([] === $this->referenceTokens) {
-            return "";
-        }
-
-        return \sprintf(
-            "/%s",
-            \implode(
-                "/",
-                \array_map(static function (
-                    ReferenceToken $referenceToken,
-                ): string {
-                    return $referenceToken->toJsonString();
-                }, $this->referenceTokens),
+        return new self(
+            \sprintf(
+                '%s/%s',
+                $this->jsonString,
+                $referenceToken->toJsonString(),
             ),
+            ...$referenceTokens,
         );
     }
 
-    public function toUriFragmentIdentifierString(): string {
+    public function toJsonString(): string
+    {
+        return $this->jsonString;
+    }
+
+    public function toUriFragmentIdentifierString(): string
+    {
         if ([] === $this->referenceTokens) {
-            return "#";
+            return '#';
         }
 
         return \sprintf(
-            "#/%s",
-            \implode(
-                "/",
-                \array_map(static function (
-                    ReferenceToken $referenceToken,
-                ): string {
-                    return $referenceToken->toUriFragmentIdentifierString();
-                }, $this->referenceTokens),
-            ),
+            '#/%s',
+            \implode('/', \array_map(static function (ReferenceToken $referenceToken): string {
+                return $referenceToken->toUriFragmentIdentifierString();
+            }, $this->referenceTokens)),
         );
     }
 
     /**
      * @return array<int, ReferenceToken>
      */
-    public function toReferenceTokens(): array {
+    public function toReferenceTokens(): array
+    {
         return $this->referenceTokens;
     }
 
-    public function equals(self $other): bool {
-        return $this->toJsonString() === $other->toJsonString();
+    public function equals(self $other): bool
+    {
+        return $this->jsonString === $other->jsonString;
+    }
+
+    private static function jsonStringFromReferenceTokens(ReferenceToken ...$referenceTokens): string
+    {
+        if ([] === $referenceTokens) {
+            return '';
+        }
+
+        return \sprintf(
+            '/%s',
+            \implode('/', \array_map(static function (ReferenceToken $referenceToken): string {
+                return $referenceToken->toJsonString();
+            }, $referenceTokens)),
+        );
     }
 }

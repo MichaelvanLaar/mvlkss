@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Copyright (c) 2018-2025 Andreas Möller
+ * Copyright (c) 2018-2026 Andreas Möller
  *
  * For the full copyright and license information, please view
  * the LICENSE.md file that was distributed with this source code.
@@ -13,13 +13,14 @@ declare(strict_types=1);
 
 namespace Ergebnis\Json\Printer;
 
-interface PrinterInterface {
+interface PrinterInterface
+{
     /**
      * @throws \InvalidArgumentException
      */
     public function print(
         string $json,
-        string $indent = "    ",
-        string $newLine = \PHP_EOL,
+        string $indent = '    ',
+        string $newLine = \PHP_EOL
     ): string;
 }

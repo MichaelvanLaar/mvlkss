@@ -16,5 +16,6 @@ use RuntimeException;
  *
  * @internal This class is not covered by the backward compatibility promise for PHPUnit
  */
-final class InvalidOrderException extends RuntimeException implements
-    Exception {}
+final class InvalidOrderException extends RuntimeException implements Exception
+{
+}

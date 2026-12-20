@@ -14,174 +14,208 @@ use Kirby\Toolkit\Str;
  * Redirect
  * Single redirect with its properties
  */
-class Redirect extends Obj {
-    /**
-     * Class constructor, validates data
-     */
-    public function __construct(array $data = []) {
-        if (empty($data["from"] ?? null) === true) {
-            throw new InvalidArgumentException(
-                "Route requires path: " . json_encode($data),
-            );
-        }
+class Redirect extends Obj
+{
+	/**
+	 * Class constructor, validates data
+	 */
+	public function __construct(array $data = [])
+	{
+		if (empty($data['from'] ?? null) === true) {
+			throw new InvalidArgumentException('Route requires path: ' . json_encode($data));
+		}
 
-        parent::__construct($data);
-    }
+		parent::__construct($data);
+	}
 
-    /**
-     * Use redirect pattern as id for object
-     */
-    public function id(): string {
-        /**
-         * Fix for issue #300 (See https://github.com/distantnative/retour-for-kirby/issues/300):
-         *
-         * Depending on the settings, the webserver might not always handle
-         * escaped forward-slashes in the way, which this plugin expects it to.
-         *
-         * This specifically results in a 404 when trying to edit a redirect-entry,
-         * unless the ```AllowEncodedSlashes NoDecode``` is set for the Apache
-         * Server. The problem occurs in relation to nginx.
-         *
-         * Many hosting solutions do not allow customers to change such
-         * settings for the web-server, and so another solution is required.
-         *
-         * So, in order to remedy this problem, we replace forward-slash with the
-         * non-visible ascii-characer "GROUP-SEPARATOR" (Oct: 035, Dec: 29,
-         * Hex: 1D). By using a non-visible chracter we ensure that the id
-         * generation from redirect pattern is always unique.
-         *
-         * Note that this fix include changes to two parts of the plug-in
-         * code-base. In this file, and in src/panel/components/Tabs/RedirectsTab.vue
-         */
-        return str_replace("/", "\x1D", $this->from());
-    }
+	/**
+	 * Use redirect pattern as id for object
+	 */
+	public function id(): string
+	{
+		/**
+		 * Fix for issue #300 (See https://github.com/distantnative/retour-for-kirby/issues/300):
+		 *
+		 * Depending on the settings, the webserver might not always handle
+		 * escaped forward-slashes in the way, which this plugin expects it to.
+		 *
+		 * This specifically results in a 404 when trying to edit a redirect-entry,
+		 * unless the ```AllowEncodedSlashes NoDecode``` is set for the Apache
+		 * Server. The problem occurs in relation to nginx.
+		 *
+		 * Many hosting solutions do not allow customers to change such
+		 * settings for the web-server, and so another solution is required.
+		 *
+		 * So, in order to remedy this problem, we replace forward-slash with the
+		 * non-visible ascii-characer "GROUP-SEPARATOR" (Oct: 035, Dec: 29,
+		 * Hex: 1D). By using a non-visible chracter we ensure that the id
+		 * generation from redirect pattern is always unique.
+		 *
+		 * Note that this fix include changes to two parts of the plug-in
+		 * code-base. In this file, and in src/panel/components/Tabs/RedirectsTab.vue
+		 */
+		return str_replace('/', "\x1D", $this->from());
+	}
 
-    /**
-     * Returns whether the redirect has an active status code
-     */
-    public function isActive(): bool {
-        return $this->status() !== null;
-    }
+	/**
+	 * Returns whether the redirect has an active status code
+	 */
+	public function isActive(): bool
+	{
+		return $this->status() !== null;
+	}
 
-    /**
-     * Returns whether the route takes priority
-     * over actual pages
-     */
-    public function priority(): bool {
-        return Str::toType($this->priority ?? "false", "bool") === true;
-    }
+	/**
+	 * Returns whether the route takes priority
+	 * over actual pages
+	 */
+	public function priority(): bool
+	{
+		return Str::toType($this->priority ?? 'false', 'bool') === true;
+	}
 
-    /**
-     * Resolves the redirect action for the router
-     *
-     * @param array<int, string> $placeholders
-     */
-    public function resolve(array $placeholders): mixed {
-        $retour = Retour::instance();
-        $kirby = $retour->kirby();
-        $to = $this->to() ?? "/";
-        $to = static::toPath($to, $placeholders);
-        $extension = F::extension($to);
-        $path = Str::beforeEnd($to, "." . $extension);
-        $page = $kirby->page($path);
-        $code = $this->status();
+	/**
+	 * Resolves the redirect action for the router
+	 *
+	 * @param array<int, string> $placeholders
+	 */
+	public function resolve(array $placeholders): mixed
+	{
+		$retour    = Retour::instance();
+		$kirby     = $retour->kirby();
+		$to        = $this->to() ?? '/';
+		$to        = static::toPath($to, $placeholders);
+		$extension = F::extension($to);
+		$path      = Str::beforeEnd($to, '.' . $extension);
+		$page      = $kirby->page($path);
+		$code      = $this->status();
 
-        // Add log entry
-        $retour->log()->add([
-            "path" => Url::path(),
-            "redirect" => $this->from(),
-        ]);
+		// Add log entry
+		$retour->log()->add([
+			'path'     => Url::path(),
+			'redirect' => $this->from()
+		]);
 
-        // Redirects
-        // @codeCoverageIgnoreStart
-        if ($code >= 300 && $code < 400) {
-            if ($page) {
-                $to = $page->url();
+		// Redirects
+		// @codeCoverageIgnoreStart
+		if ($code >= 300 && $code < 400) {
+			if ($page) {
+				$to = $page->url();
 
-                // support for content representations
-                if (empty($extension) === false) {
-                    $to .= "." . $extension;
-                }
-            }
+				// support for content representations
+				if (empty($extension) === false) {
+					$to .= '.' . $extension;
+				}
+			}
 
-            Response::go($to, $code);
-        }
-        // @codeCoverageIgnoreEnd
+			if ($retour->option('preserveQuery', false) === true) {
+				$to = static::withQuery($to, Url::query());
+			}
 
-        // Set the right response code
-        $kirby->response()->code($code);
+			Response::go($to, $code);
+		}
+		// @codeCoverageIgnoreEnd
 
-        // Return page for other codes
-        if ($page) {
-            return $page;
-        }
+		// Set the right response code
+		$kirby->response()->code($code);
 
-        // Deliver HTTP status code and die
-        // @codeCoverageIgnoreStart
-        Header::status($code);
-        die();
-        // @codeCoverageIgnoreEnd
-    }
+		// Return page for other codes
+		if ($page) {
+			return $page;
+		}
 
-    /**
-     * Returns the integer HTTP status code
-     */
-    public function status(): int|null {
-        if (in_array($this->status, [null, "disabled"]) === true) {
-            return null;
-        }
+		// Deliver HTTP status code and die
+		// @codeCoverageIgnoreStart
+		Header::status($code);
+		die();
+		// @codeCoverageIgnoreEnd
+	}
 
-        return (int) $this->status;
-    }
+	/**
+	 * Returns the integer HTTP status code
+	 */
+	public function status(): int|null
+	{
+		if (in_array($this->status, [null, 'disabled']) === true) {
+			return null;
+		}
 
-    public function toArray(): array {
-        return [
-            "from" => $this->from(),
-            "to" => $this->to(),
-            "status" => $this->status(),
-            "priority" => $this->priority(),
-            "comment" => $this->comment(),
-            "creator" => $this->creator(),
-            "modifier" => $this->modifier(),
-        ];
-    }
+		return (int)$this->status;
+	}
 
-    /**
-     * Replaces placeholders in $path string
-     *
-     * @param array<int, string> $placeholders
-     */
-    public static function toPath(
-        string $path,
-        array $placeholders = [],
-    ): string {
-        // Replace alias for home
-        if ($path === "/") {
-            return "home";
-        }
+	public function toArray(): array
+	{
+		return [
+			'from'     => $this->from(),
+			'to'       => $this->to(),
+			'status'   => $this->status(),
+			'priority' => $this->priority(),
+			'comment'  => $this->comment(),
+			'creator'  => $this->creator(),
+			'modifier' => $this->modifier(),
+		];
+	}
 
-        foreach ($placeholders as $i => $placeholder) {
-            $path = str_replace('$' . ($i + 1), $placeholder, $path);
-        }
+	/**
+	 * Replaces placeholders in $path string
+	 *
+	 * @param array<int, string> $placeholders
+	 */
+	public static function toPath(
+		string $path,
+		array $placeholders = []
+	): string {
+		// Replace alias for home
+		if ($path === '/') {
+			return 'home';
+		}
 
-        return $path;
-    }
+		foreach ($placeholders as $i => $placeholder) {
+			$path = str_replace('$' . ($i + 1), $placeholder, $path);
+		}
 
-    /**
-     * Return route definition for Router
-     */
-    public function toRoute(): array|null {
-        if ($this->isActive() === false) {
-            return null;
-        }
+		return $path;
+	}
 
-        $redirect = $this;
+	/**
+	 * Return route definition for Router
+	 */
+	public function toRoute(): array|null
+	{
+		if ($this->isActive() === false) {
+			return null;
+		}
 
-        return [
-            "pattern" => trim($this->from(), "/"),
-            "action" => function (...$placeholders) use ($redirect) {
-                return $redirect->resolve($placeholders);
-            },
-        ];
-    }
+		$redirect = $this;
+
+		return [
+			'pattern' => trim($this->from(), '/'),
+			'action'  => function (...$placeholders) use ($redirect) {
+				return $redirect->resolve($placeholders);
+			}
+		];
+	}
+
+	/**
+	 * Appends a query string to the destination URL,
+	 * merging it with an existing query string if present
+	 */
+	public static function withQuery(string $to, string $query): string
+	{
+		if ($query === '') {
+			return $to;
+		}
+
+		// keep the fragment at the end, otherwise
+		// the query string would become part of it
+		[$url, $fragment] = array_pad(explode('#', $to, 2), 2, null);
+
+		$url .= (str_contains($url, '?') ? '&' : '?') . $query;
+
+		if ($fragment !== null) {
+			$url .= '#' . $fragment;
+		}
+
+		return $url;
+	}
 }

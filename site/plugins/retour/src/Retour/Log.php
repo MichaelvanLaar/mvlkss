@@ -13,263 +13,319 @@ use Kirby\Toolkit\Date;
  * Reads and writes to the database log
  * for all 404 requests or successful redirects
  */
-class Log {
-    protected Database $database;
+class Log
+{
+	protected Database $database;
 
-    public function __construct(protected Retour $retour) {
-        // get path to database file
-        $default = $retour->kirby()->root("logs") . "/retour/log.sqlite";
-        $file = $retour->option("database", $default);
+	public function __construct(
+		protected Retour $retour
+	) {
+		// get path to database file
+		$default = $retour->kirby()->root('logs') . '/retour/log.sqlite';
+		$file    = $retour->option('database', $default);
 
-        // support callbacks for database file option
-        if (is_callable($file) === true) {
-            $file = $file();
-        }
+		// support callbacks for database file option
+		if (is_callable($file) === true) {
+			$file = $file();
+		}
 
-        // make sure database is in place
-        if (F::exists($file) === false) {
-            $dir = dirname($file);
+		// make sure database is in place
+		if (F::exists($file) === false) {
+			$dir = dirname($file);
 
-            if (is_dir($dir) === false) {
-                Dir::make($dir);
-            }
+			if (is_dir($dir) === false) {
+				Dir::make($dir);
+			}
 
-            // copy empty database file into place
-            F::copy(dirname(__DIR__, 2) . "/assets/retour.sqlite", $file);
-        }
+			// copy empty database file into place
+			F::copy(dirname(__DIR__, 2) . '/assets/retour.sqlite', $file);
+		}
 
-        // connect to database
-        $this->database = new Database([
-            "type" => "sqlite",
-            "database" => $file,
-        ]);
-    }
+		// connect to database
+		$this->database = new Database([
+			'type'     => 'sqlite',
+			'database' => $file
+		]);
+	}
 
-    /**
-     * Create a new record entry in database
-     */
-    public function add(array $props): int|false {
-        return $this->table()->insert([
-            "date" => $props["date"] ?? date("Y-m-d H:i:s"),
-            "path" => $props["path"],
-            "referrer" =>
-                $props["referrer"] ?? ($_SERVER["HTTP_REFERER"] ?? null),
-            "redirect" => $props["redirect"] ?? null,
-        ]);
-    }
+	/**
+	 * Create a new record entry in database
+	 */
+	public function add(array $props): int|false
+	{
+		return $this->table()->insert([
+			'date'     => $props['date'] ?? date('Y-m-d H:i:s'),
+			'path'     => $props['path'],
+			'referrer' => $props['referrer'] ?? $_SERVER['HTTP_REFERER'] ?? null,
+			'redirect' => $props['redirect'] ?? null
+		]);
+	}
 
-    /**
-     * @since 5.6.0
-     */
-    public function database(): Database {
-        return $this->database;
-    }
+	/**
+	 * @since 5.6.0
+	 */
+	public function database(): Database
+	{
+		return $this->database;
+	}
 
-    /**
-     * Returns all logged 404s
-     *
-     * @param string $from date string (yyyy-mm-dd)
-     * @param string $to date string (yyyy-mm-dd)
-     */
-    public function fails(string $from, string $to): array {
-        // Add time to dates to capture full days
-        $from .= " 00:00:00";
-        $to .= " 23:59:59";
+	/**
+	 * Returns all logged 404s
+	 *
+	 * @param string $from date string (yyyy-mm-dd)
+	 * @param string $to date string (yyyy-mm-dd)
+	 */
+	public function fails(string $from, string $to): array
+	{
+		// Add time to dates to capture full days
+		$from .= ' 00:00:00';
+		$to   .= ' 23:59:59';
 
-        // Run query
-        $fails = $this->table()
-            ->select(
-                '
+		// Run query
+		$fails = $this->table()
+			->select('
                 path,
                 referrer,
                 MAX(date) AS last,
                 COUNT(*) AS hits
-            ',
-            )
-            ->where("redirect IS NULL")
-            ->andWhere("wasResolved IS NULL")
-            ->andWhere("date > :start", ["start" => $from])
-            ->andWhere("date < :end", ["end" => $to])
-            ->group("path, referrer")
-            ->fetch("array")
-            ->all();
+            ')
+			->where('redirect IS NULL')
+			->andWhere('wasResolved IS NULL')
+			->andWhere('date >= :start', ['start' => $from])
+			->andWhere('date <= :end', ['end' => $to])
+			->group('path, referrer')
+			->fetch('array')
+			->all();
 
-        return $fails->toArray(
-            fn(array $entry) => [
-                "path" => $entry["path"],
-                "referrer" => $entry["referrer"],
-                "last" => $entry["last"],
-                "hits" => (int) $entry["hits"],
-            ],
-        );
-    }
+		return $fails->toArray(fn (array $entry) => [
+			'path'     => $entry['path'],
+			'referrer' => $entry['referrer'],
+			'last'     => $entry['last'],
+			'hits'     => (int)$entry['hits'],
+		]);
+	}
 
-    /**
-     * Returns the first log entry
-     */
-    public function first(): array {
-        return $this->single("date ASC");
-    }
+	/**
+	 * Returns the first log entry
+	 */
+	public function first(): array
+	{
+		return $this->single('date ASC');
+	}
 
-    /**
-     * Remove database records and reset index
-     */
-    public function flush(string $mode = "all"): bool {
-        $deleted = match ($mode) {
-            "all" => $this->table()->delete(),
-            "failures" => $this->table()->delete(
-                "redirect IS NULL AND wasResolved IS NULL",
-            ),
-            default => false,
-        };
+	/**
+	 * Remove database records and reset index
+	 */
+	public function flush(string $mode = 'all'): bool
+	{
+		$deleted = match ($mode) {
+			'all'      => $this->table()->delete(),
+			'failures' => $this->table()->delete('redirect IS NULL AND wasResolved IS NULL'),
+			default    => false
+		};
 
-        if ($mode === "all") {
-            $this->database->sqlite_sequence()->delete(["name" => "records"]);
-        }
+		if ($mode === 'all') {
+			$this->database->sqlite_sequence()->delete(['name' => 'records']);
+		}
 
-        $vacuum = $this->database->execute("VACUUM");
-        return $deleted && $vacuum;
-    }
+		$vacuum = $this->database->execute('VACUUM');
+		return $deleted && $vacuum;
+	}
 
-    /**
-     * Returns the last log entry
-     */
-    public function last(): array {
-        return $this->single("date DESC");
-    }
+	/**
+	 * Returns the last log entry
+	 */
+	public function last(): array
+	{
+		return $this->single('date DESC');
+	}
 
-    /**
-     * Deletes outdated logs based on config option
-     */
-    public function purge(): bool {
-        // Get limit (in months) from option
-        $limit = $this->retour->option("deleteAfter", false);
+	/**
+	 * Deletes outdated logs based on config option
+	 */
+	public function purge(): bool
+	{
+		// Get limit (in months) from option
+		$limit = $this->retour->option('deleteAfter', false);
 
-        if ($limit !== false) {
-            // Get cutoff date by subtracting limit from today
-            $time = strtotime("-" . $limit . " month");
+		if ($limit !== false) {
+			// Get cutoff date by subtracting limit from today
+			$time = strtotime('-' . $limit . ' month');
 
-            if ($time === false) {
-                return false;
-            }
+			if ($time === false) {
+				return false;
+			}
 
-            $cutoff = date("Y-m-d 00:00:00", $time);
+			$cutoff = date('Y-m-d 00:00:00', $time);
 
-            /** @var \Kirby\Database\Query $table */
-            $table = $this->table()->bindings(["cutoff" => $cutoff]);
+			/** @var \Kirby\Database\Query $table */
+			$table = $this->table()->bindings(['cutoff' => $cutoff]);
 
-            $delete = $table->delete("date < :cutoff");
-            $vacuum = $this->database->execute("VACUUM");
-            return $delete && $vacuum;
-        }
+			$delete = $table->delete('date < :cutoff');
 
-        return true;
-    }
+			// only rebuild the database file
+			// when records have been deleted
+			if ($this->database->affected() === 0) {
+				return $delete;
+			}
 
-    /**
-     * Returns all records for a redirect
-     *
-     * @param string $path redirect path
-     * @param string $from date string (yyyy-mm-dd)
-     * @param string $to date string (yyyy-mm-dd)
-     */
-    public function redirect(string $path, string $from, string $to): array {
-        // Add time to dates to capture full days
-        $from .= " 00:00:00";
-        $to .= " 23:59:59";
+			$vacuum = $this->database->execute('VACUUM');
+			return $delete && $vacuum;
+		}
 
-        // Run query
-        /** @var array|false */
-        $data = $this->table()
-            ->select(
-                '
+		return true;
+	}
+
+	/**
+	 * Returns all records for a redirect
+	 *
+	 * @param string $path redirect path
+	 * @param string $from date string (yyyy-mm-dd)
+	 * @param string $to date string (yyyy-mm-dd)
+	 */
+	public function redirect(string $path, string $from, string $to): array
+	{
+		// Add time to dates to capture full days
+		$from .= ' 00:00:00';
+		$to   .= ' 23:59:59';
+
+		// Run query
+		/** @var array|false */
+		$data = $this->table()
+			->select('
                 COUNT(*) AS hits,
                 MAX(date) AS last
-            ',
-            )
-            ->where(["redirect" => $path])
-            ->andWhere("date > :start", ["start" => $from])
-            ->andWhere("date < :end", ["end" => $to])
-            ->fetch("array")
-            ->first();
+            ')
+			->where(['redirect' => $path])
+			->andWhere('date >= :start', ['start' => $from])
+			->andWhere('date <= :end', ['end' => $to])
+			->fetch('array')
+			->first();
 
-        return [
-            "hits" => (int) ($data["hits"] ?? 0),
-            "last" => $data["last"] ?? null,
-        ];
-    }
+		return [
+			'hits' => (int)($data['hits'] ?? 0),
+			'last' => $data['last'] ?? null
+		];
+	}
 
-    /**
-     * Remove an entry from the database
-     */
-    public function remove(string $path): bool {
-        return $this->table()->delete(["path" => $path]);
-    }
+	/**
+	 * Returns hits and last hit of all redirects in one query,
+	 * keyed by redirect path; redirects without hits are missing
+	 *
+	 * @param $from date string (yyyy-mm-dd)
+	 * @param $to date string (yyyy-mm-dd)
+	 * @return array<string, array{hits: int, last: string}>
+	 */
+	public function redirects(string $from, string $to): array
+	{
+		// Add time to dates to capture full days
+		$from .= ' 00:00:00';
+		$to   .= ' 23:59:59';
 
-    /**
-     * Mark all records for a given path as resolved
-     */
-    public function resolve(string $path): bool {
-        return $this->table()->update(["wasResolved" => 1], ["path" => $path]);
-    }
+		$data = $this->table()
+			->select('
+                redirect,
+                COUNT(*) AS hits,
+                MAX(date) AS last
+            ')
+			->where('redirect IS NOT NULL')
+			->andWhere('date >= :start', ['start' => $from])
+			->andWhere('date <= :end', ['end' => $to])
+			->group('redirect')
+			->fetch('array')
+			->all();
 
-    protected function single(string $sort): array {
-        /** @var array|false */
-        $result = $this->table()
-            ->select("date")
-            ->order($sort)
-            ->fetch("array")
-            ->first();
+		$redirects = [];
 
-        if ($result === false) {
-            return [];
-        }
+		foreach ($data as $entry) {
+			$redirects[$entry['redirect']] = [
+				'hits' => (int)$entry['hits'],
+				'last' => $entry['last']
+			];
+		}
 
-        return $result;
-    }
+		return $redirects;
+	}
 
-    /**
-     * Returns stats data for specified timeframe and unit
-     *
-     * @param string $unit timeframe unit (year, month, ...)
-     * @param string $from date string (yyyy-mm-dd)
-     * @param string $to date string (yyyy-mm-dd)
-     */
-    public function stats(string $unit, string $from, string $to): array {
-        // Define parts depending on unit
-        $use = [
-            "group_sql" => "%Y-%m-%d",
-            "group_php" => "Y-m-d",
-            "step" => new DateInterval("P1D"),
-        ];
+	/**
+	 * Remove an entry from the database
+	 */
+	public function remove(string $path): bool
+	{
+		return $this->table()->delete(['path' => $path]);
+	}
 
-        if ($unit === "day") {
-            // Add time to dates to capture full days
-            $from .= " 00:00:00";
-            $to .= " 23:59:59";
-        }
+	/**
+	 * Mark all records for a given path as resolved
+	 */
+	public function resolve(string $path): bool
+	{
+		return $this->table()->update(
+			['wasResolved' => 1],
+			['path' => $path]
+		);
+	}
 
-        $overrides = match ($unit) {
-            "day" => [
-                "group_sql" => "%Y-%m-%d %H",
-                "group_php" => "Y-m-d H",
-                "step" => new DateInterval("PT1H"),
-            ],
-            "year", "months" => [
-                "group_sql" => "%Y-%m",
-                "group_php" => "Y-m",
-                "step" => new DateInterval("P1M"),
-            ],
-            default => [],
-        };
+	protected function single(string $sort): array
+	{
+		/** @var array|false */
+		$result = $this->table()
+			->select('date')
+			->order($sort)
+			->fetch('array')
+			->first();
 
-        $use = array_merge($use, $overrides);
+		if ($result === false) {
+			return [];
+		}
 
-        // Get data from database
-        $data = $this->database->query(
-            '
+		return $result;
+	}
+
+	/**
+	 * Returns stats data for specified timeframe and unit
+	 *
+	 * @param string $unit timeframe unit (year, month, ...)
+	 * @param string $from date string (yyyy-mm-dd)
+	 * @param string $to date string (yyyy-mm-dd)
+	 */
+	public function stats(string $unit, string $from, string $to): array
+	{
+		// Define parts depending on unit,
+		// grouping by the start of the date string
+		// is faster than formatting each date
+		$use = [
+			'length'    => 10,
+			'group_php' => 'Y-m-d',
+			'step'      => new DateInterval('P1D')
+		];
+
+		if ($unit === 'day') {
+			// Add time to dates to capture full days
+			$from .= ' 00:00:00';
+			$to   .= ' 23:59:59';
+		}
+
+		$overrides = match ($unit) {
+			'day' => [
+				'length'    => 13,
+				'group_php' => 'Y-m-d H',
+				'step'      => new DateInterval('PT1H'),
+			],
+			'year', 'months' => [
+				'length'    => 7,
+				'group_php' => 'Y-m',
+				'step'      => new DateInterval('P1M'),
+			],
+			default => [],
+		};
+
+		$use = array_merge($use, $overrides);
+
+		// Get data from database
+		$data = $this->database->query('
             SELECT
-                strftime(:group, date) AS date,
+                substr(date, 1, :length) AS date,
 				SUM(CASE WHEN redirect IS NOT NULL THEN 1 END) AS redirected,
 				SUM(CASE WHEN wasResolved IS NOT NULL AND redirect IS NULL THEN 1 END) AS resolved,
 				SUM(CASE WHEN redirect IS NULL AND wasResolved IS NULL THEN 1 END) AS failed
@@ -280,59 +336,55 @@ class Log {
             AND
                 date <= :to
 			GROUP BY
-                strftime(:group, date)
+                substr(date, 1, :length)
             ORDER BY
-                strftime(:group, date)
-        ',
-            [
-                "from" => $from,
-                "to" => Date::optional($to)->add($use["step"])->format("Y-m-d"),
-                "group" => $use["group_sql"],
-            ],
-            [
-                "fetch" => "array",
-            ],
-        );
+                substr(date, 1, :length)
+        ', [
+			'from'   => $from,
+			'to'     => Date::optional($to)->add($use['step'])->format('Y-m-d'),
+			'length' => $use['length']
+		], [
+			'fetch' => 'array'
+		]);
 
-        $data = $data->toArray(
-            fn(array $entry) => [
-                "date" => (string) $entry["date"],
-                "failed" => (int) $entry["failed"],
-                "resolved" => (int) $entry["resolved"],
-                "redirected" => (int) $entry["redirected"],
-            ],
-        );
+		$data = $data->toArray(fn (array $entry) => [
+			'date'       => (string)$entry['date'],
+			'failed'     => (int)$entry['failed'],
+			'resolved'   => (int)$entry['resolved'],
+			'redirected' => (int)$entry['redirected'],
+		]);
 
-        $result = [];
-        $entry = array_shift($data);
+		$result = [];
+		$entry  = array_shift($data);
 
-        for (
-            $i = Date::optional($from);
-            $i <= Date::optional($to);
-            $i->add($use["step"])
-        ) {
-            $step = $i->format($use["group_php"]);
+		for (
+			$i = Date::optional($from);
+			$i <= Date::optional($to);
+			$i->add($use['step'])
+		) {
+			$step = $i->format($use['group_php']);
 
-            if (($entry["date"] ?? null) === $step) {
-                $result[] = $entry;
-                $entry = array_shift($data);
-            } else {
-                $result[] = [
-                    "date" => $step,
-                    "failed" => 0,
-                    "resolved" => 0,
-                    "redirected" => 0,
-                ];
-            }
-        }
+			if (($entry['date'] ?? null) === $step) {
+				$result[] = $entry;
+				$entry    = array_shift($data);
+			} else {
+				$result[] = [
+					'date'       => $step,
+					'failed'     => 0,
+					'resolved'   => 0,
+					'redirected' => 0,
+				];
+			}
+		}
 
-        return $result;
-    }
+		return $result;
+	}
 
-    /**
-     * Returns the database table object
-     */
-    public function table(): Query {
-        return $this->database->records();
-    }
+	/**
+	 * Returns the database table object
+	 */
+	public function table(): Query
+	{
+		return $this->database->records();
+	}
 }

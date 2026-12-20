@@ -1,0 +1,81 @@
+{
+  "name": "ergebnis/differ",
+  "description": "Provides a composer package with a differ for creating a unified diff of two strings.",
+  "license": "MIT",
+  "type": "library",
+  "keywords": [
+    "diff",
+    "differ",
+    "unified-diff"
+  ],
+  "authors": [
+    {
+      "name": "Andreas Möller",
+      "email": "am@localheinz.com",
+      "homepage": "https://localheinz.com"
+    }
+  ],
+  "homepage": "https://github.com/ergebnis/differ",
+  "support": {
+    "issues": "https://github.com/ergebnis/differ/issues",
+    "source": "https://github.com/ergebnis/differ",
+    "security": "https://github.com/ergebnis/differ/blob/main/.github/SECURITY.md"
+  },
+  "require": {
+    "php": "~7.4.0 || ~8.0.0 || ~8.1.0 || ~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0 || ~8.7.0"
+  },
+  "require-dev": {
+    "ergebnis/composer-normalize": "^2.56.1",
+    "ergebnis/data-provider": "^3.7.1",
+    "ergebnis/license": "^2.9.0",
+    "ergebnis/php-cs-fixer-config": "^6.65.0",
+    "ergebnis/phpstan-rules": "^2.17.1",
+    "ergebnis/phpunit-slow-test-detector": "^2.27.0",
+    "ergebnis/rector-rules": "^1.19.0",
+    "fakerphp/faker": "^1.24.1",
+    "infection/infection": "~0.26.6",
+    "phpbench/phpbench": "^1.2.14",
+    "phpstan/extension-installer": "^1.4.3",
+    "phpstan/phpstan": "^2.3.6",
+    "phpstan/phpstan-deprecation-rules": "^2.0.5",
+    "phpstan/phpstan-phpunit": "^2.1.2",
+    "phpstan/phpstan-strict-rules": "^2.1.1",
+    "phpunit/phpunit": "^9.6.38",
+    "rector/rector": "^2.7.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "Ergebnis\\Differ\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Ergebnis\\Differ\\Test\\": "test/"
+    }
+  },
+  "config": {
+    "allow-plugins": {
+      "composer/package-versions-deprecated": true,
+      "ergebnis/composer-normalize": true,
+      "infection/extension-installer": true,
+      "phpstan/extension-installer": true
+    },
+    "audit": {
+      "abandoned": "report"
+    },
+    "platform": {
+      "php": "7.4.33"
+    },
+    "preferred-install": "dist",
+    "sort-packages": true
+  },
+  "extra": {
+    "branch-alias": {
+      "dev-main": "1.1-dev"
+    },
+    "composer-normalize": {
+      "indent-size": 2,
+      "indent-style": "space"
+    }
+  }
+}
