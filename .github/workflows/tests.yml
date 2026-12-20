@@ -121,8 +121,9 @@ jobs:
             const m = require("./assets/manifest.json");
             const fs = require("fs");
             for (const key of ["assets/css/main.css", "assets/js/main.js"]) {
-              if (!m[key] || !fs.existsSync(m[key])) {
-                console.error(`manifest.json: missing or broken entry for ${key}`);
+              const hashed = /\.[0-9a-f]{8}\.(css|js)$/;
+              if (!m[key] || !hashed.test(m[key]) || !fs.existsSync(m[key])) {
+                console.error(`manifest.json: missing, unhashed or broken entry for ${key}`);
                 process.exit(1);
               }
             }

@@ -1,15 +1,29 @@
 const path = require("path");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const CopyPlugin = require("copy-webpack-plugin");
-const { Compilation, sources } = require("webpack");
+const { Compilation, WebpackError, sources } = require("webpack");
+
+// Length of the content hash in production filenames: the first 8 hex
+// characters of the SHA-256 of the final file (the scheme hashup used).
+const HASH_LENGTH = 8;
 
 /**
  * Writes `assets/manifest.json`, which maps the unhashed CSS/JS paths to the
  * hashed ones, e.g. "assets/css/main.css" → "assets/css/main.25fec2f8.css".
  * The kirby-hashed-assets plugin reads this file to resolve `css()`/`js()`
  * calls in templates to the hashed filenames.
+ *
+ * Fails the build if a required entry is missing (e.g. after a change to the
+ * filename pattern) or if two hashed files would map to the same key.
  */
 class HashedAssetsManifestPlugin {
+  constructor({ hashLength, required }) {
+    this.pattern = new RegExp(
+      `^((?:css|js)/.+)\\.[0-9a-f]{${hashLength}}\\.(css|js)$`,
+    );
+    this.required = required;
+  }
+
   apply(compiler) {
     compiler.hooks.thisCompilation.tap(
       "HashedAssetsManifestPlugin",
@@ -22,13 +36,25 @@ class HashedAssetsManifestPlugin {
           },
           () => {
             const manifest = {};
-            const hashed = /^((?:css|js)\/.+)\.[0-9a-f]{8}\.(css|js)$/;
+            const fail = (message) =>
+              compilation.errors.push(
+                new WebpackError(`HashedAssetsManifestPlugin: ${message}`),
+              );
+
             for (const { name } of compilation.getAssets()) {
-              const match = name.match(hashed);
-              if (match) {
-                manifest[`assets/${match[1]}.${match[2]}`] = `assets/${name}`;
+              const match = name.match(this.pattern);
+              if (!match) continue;
+              const key = `assets/${match[1]}.${match[2]}`;
+              if (manifest[key]) {
+                fail(`${key} maps to both ${manifest[key]} and assets/${name}`);
               }
+              manifest[key] = `assets/${name}`;
             }
+
+            for (const key of this.required) {
+              if (!manifest[key]) fail(`no hashed file found for ${key}`);
+            }
+
             const sorted = Object.fromEntries(Object.entries(manifest).sort());
             compilation.emitAsset(
               "manifest.json",
@@ -45,8 +71,11 @@ module.exports = (env, argv) => {
   // Production builds get content hashes in the CSS/JS filenames for cache
   // busting, plus a manifest.json. Development builds keep the plain
   // filenames, which kirby-hashed-assets uses directly when they exist.
-  const isProduction = argv.mode === "production";
-  const hash = isProduction ? ".[contenthash:8]" : "";
+  // Without --mode, webpack defaults to production, so treat that the same.
+  const isProduction = argv.mode !== "development";
+  // Note: src/css/main.css excludes this file from Tailwind's source scan,
+  // because "[contenthash:…]" would otherwise become an arbitrary CSS class.
+  const hash = isProduction ? `.[contenthash:${HASH_LENGTH}]` : "";
 
   return {
     entry: ["./src/js/main.js", "./src/js/maincss.js"],
@@ -56,8 +85,8 @@ module.exports = (env, argv) => {
     output: {
       path: path.resolve(__dirname, "assets"),
       filename: `js/main${hash}.js`,
-      // First 8 hex characters of the SHA-256 of the final file content
-      // (see optimization.realContentHash), the same scheme hashup used.
+      // Content hash = SHA-256 of the final file content, as hex (see
+      // optimization.realContentHash and HASH_LENGTH).
       hashFunction: "sha256",
       hashDigest: "hex",
     },
@@ -79,7 +108,14 @@ module.exports = (env, argv) => {
           { from: "src/fonts", to: "fonts" },
         ],
       }),
-      ...(isProduction ? [new HashedAssetsManifestPlugin()] : []),
+      ...(isProduction
+        ? [
+            new HashedAssetsManifestPlugin({
+              hashLength: HASH_LENGTH,
+              required: ["assets/css/main.css", "assets/js/main.js"],
+            }),
+          ]
+        : []),
     ],
     module: {
       rules: [
@@ -138,7 +174,7 @@ module.exports = (env, argv) => {
           // Copy all image files, which are in use and which are stored in
           //`/src/images` to the `/assets/images` directory. This prevents
           // duplicates because the default behavior of webpack is storing a
-          // renamed version of the image in the `/assets/js` directory. But since
+          // renamed version of the image in the `/assets` directory. But since
           // images from `/src/images` are already copied to `/assets/images` by
           // the “copy-webpack-plugin”, we would have the same image twice within
           // the `/assets` directory.
