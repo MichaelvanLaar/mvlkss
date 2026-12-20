@@ -22,6 +22,22 @@
         ]
       }
     ],
+    "at-rule-prelude-no-invalid": [
+      true,
+      {
+        "ignoreAtRules": [
+          "apply",
+          "screen",
+          "variant",
+          "custom-variant",
+          "utility",
+          "source",
+          "plugin",
+          "config",
+          "theme"
+        ]
+      }
+    ],
     "import-notation": null,
     "block-no-empty": null,
     "rule-empty-line-before": null,
