@@ -20,6 +20,15 @@
 /* Add source directories for content detection */
 @source "./site/**/*.php" "./src/**/*.js";
 
+/* Exclude files that are not templates but would still be picked up by
+   Tailwind's automatic source detection:
+   - kirby/ and vendor/ (committed third-party PHP; random strings in there,
+     e.g. "[hostname:port]", would otherwise become arbitrary property classes)
+   - webpack.config.js (contains "[contenthash:8]") */
+@source not "../../kirby";
+@source not "../../vendor";
+@source not "../../webpack.config.js";
+
 /* Register required plugins */
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
