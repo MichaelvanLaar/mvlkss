@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx prettier --write \"$CLAUDE_FILE_PATH\" 2>/dev/null || true"
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/prettier-hook.js\" 2>/dev/null || true"
           }
         ]
       }
