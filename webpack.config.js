@@ -4,23 +4,26 @@ const CopyPlugin = require("copy-webpack-plugin");
 
 module.exports = {
   entry: ["./src/js/main.js", "./src/js/maincss.js"],
+  // All build output goes below `/assets`. Every asset name below is relative
+  // to this folder, so nothing is written outside `output.path` (which
+  // webpack 6 will treat as an error).
   output: {
-    path: path.resolve(__dirname, "assets/js"),
-    filename: "main.js",
+    path: path.resolve(__dirname, "assets"),
+    filename: "js/main.js",
   },
   plugins: [
     new MiniCssExtractPlugin({
-      filename: "../css/[name].css",
+      filename: "css/[name].css",
     }),
     new CopyPlugin({
       patterns: [
         // Copy all files in the `/src/images` directory to the `/assets/images`
         // directory – even if they are not referenced in a JS or CSS file
-        { from: "src/images", to: "../images" },
+        { from: "src/images", to: "images" },
 
         // Copy all files in the `/src/fonts` directory to the `/assets/fonts`
         // directory – even if they are not referenced in a JS or CSS file
-        { from: "src/fonts", to: "../fonts" },
+        { from: "src/fonts", to: "fonts" },
       ],
     }),
   ],
@@ -74,7 +77,7 @@ module.exports = {
         include: path.resolve(__dirname, "src/fonts"),
         type: "asset/resource",
         generator: {
-          filename: "../fonts/[name][ext][query]",
+          filename: "fonts/[name][ext][query]",
         },
       },
       {
@@ -89,7 +92,7 @@ module.exports = {
         include: path.resolve(__dirname, "src/images"),
         type: "asset/resource",
         generator: {
-          filename: "../images/[name][ext][query]",
+          filename: "images/[name][ext][query]",
         },
       },
     ],
