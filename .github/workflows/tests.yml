@@ -111,8 +111,19 @@ jobs:
 
       - name: Check for build artifacts
         run: |
-          # hashup renames main.css → main.<hash>.css after webpack runs
+          # Production builds emit main.<contenthash>.css/.js plus manifest.json
           find assets/css -maxdepth 1 -type f -name 'main*.css' -size +0c | grep -q . \
             || (echo "CSS build produced empty or missing file" && exit 1)
           find assets/js -maxdepth 1 -type f -name 'main*.js' -size +0c | grep -q . \
             || (echo "JS build produced empty or missing file" && exit 1)
+          # kirby-hashed-assets resolves css()/js() through this manifest
+          node -e '
+            const m = require("./assets/manifest.json");
+            const fs = require("fs");
+            for (const key of ["assets/css/main.css", "assets/js/main.js"]) {
+              if (!m[key] || !fs.existsSync(m[key])) {
+                console.error(`manifest.json: missing or broken entry for ${key}`);
+                process.exit(1);
+              }
+            }
+          '

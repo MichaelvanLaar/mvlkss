@@ -69,7 +69,7 @@ A **Kirby CMS-based website** using modern build tools and a component-based app
 1. **CSS**: `/src/css/main.css` → Tailwind + PostCSS → `/assets/css/main.css`
 2. **JavaScript**: `/src/js/main.js` → Babel + Webpack → `/assets/js/main.js`
 3. **Static Assets**: `/src/images` and `/src/fonts` copied to `/assets/`
-4. **Cache Busting**: Production builds use `hashup` for versioned filenames
+4. **Cache Busting**: Production builds add a webpack content hash to the CSS/JS filenames (first 8 hex characters of the file's SHA-256) and write `/assets/manifest.json`, which `kirby-hashed-assets` uses to resolve the hashed URLs
 
 ### Testing Strategy
 

@@ -20,6 +20,10 @@
 /* Add source directories for content detection */
 @source "./site/**/*.php" "./src/**/*.js";
 
+/* The webpack config contains "[contenthash:8]", which Tailwind would
+   otherwise pick up as an arbitrary property class */
+@source not "../../webpack.config.js";
+
 /* Register required plugins */
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
