@@ -2,3 +2,8 @@ kirby/
 vendor/
 assets/
 node_modules/
+
+# Third-party Kirby plugins are installed by Composer and must stay
+# byte-identical to their upstream releases. Only format our own plugins.
+site/plugins/*
+!site/plugins/mvlkss-*/

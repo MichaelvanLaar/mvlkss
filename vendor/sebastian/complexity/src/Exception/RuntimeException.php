@@ -9,4 +9,6 @@
  */
 namespace SebastianBergmann\Complexity;
 
-final class RuntimeException extends \RuntimeException implements Exception {}
+final class RuntimeException extends \RuntimeException implements Exception
+{
+}

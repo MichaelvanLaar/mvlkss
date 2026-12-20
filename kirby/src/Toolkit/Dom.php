@@ -14,6 +14,8 @@ use DOMText;
 use DOMXPath;
 use Kirby\Cms\App;
 use Kirby\Exception\InvalidArgumentException;
+use Kirby\Http\Url;
+use SplObjectStorage;
 
 /**
  * Helper class for DOM handling using the DOMDocument class
@@ -29,6 +31,46 @@ use Kirby\Exception\InvalidArgumentException;
 class Dom
 {
 	/**
+	 * HTML elements that make an HTML parser leave foreign content
+	 * (SVG/MathML) and continue in the HTML namespace,
+	 * `<font>` is conditional and lives in `::isBreakout()`
+	 *
+	 * @link https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inforeign
+	 */
+	protected const BREAKOUT = [
+		'b', 'big', 'blockquote', 'body', 'br', 'center', 'code', 'dd',
+		'div', 'dl', 'dt', 'em', 'embed', 'h1', 'h2', 'h3', 'h4', 'h5',
+		'h6', 'head', 'hr', 'i', 'img', 'li', 'listing', 'menu', 'meta',
+		'nobr', 'ol', 'p', 'pre', 'ruby', 's', 'small', 'span', 'strike',
+		'strong', 'sub', 'sup', 'table', 'tt', 'u', 'ul', 'var'
+	];
+
+	/**
+	 * Elements inside foreign content whose child elements an HTML parser
+	 * creates in the HTML namespace again, per foreign root: the MathML
+	 * text integration points and the HTML integration points
+	 *
+	 * @link https://html.spec.whatwg.org/multipage/parsing.html#mathml-text-integration-point
+	 * @link https://html.spec.whatwg.org/multipage/parsing.html#html-integration-point
+	 */
+	protected const INTEGRATION = [
+		'math' => ['annotation-xml', 'mi', 'mn', 'mo', 'ms', 'mtext'],
+		'svg'  => ['desc', 'foreignobject', 'title']
+	];
+
+	/**
+	 * HTML elements whose content an HTML parser reads as text
+	 * (raw text, RCDATA, script data and plaintext) until the
+	 * matching closing tag.
+	 *
+	 * @link https://html.spec.whatwg.org/multipage/parsing.html#parsing-html-fragments
+	 */
+	protected const RAW_TEXT = [
+		'iframe', 'noembed', 'noframes', 'noscript', 'plaintext',
+		'script', 'style', 'textarea', 'title', 'xmp'
+	];
+
+	/**
 	 * Cache for the HTML body
 	 */
 	protected DOMElement|null $body;
@@ -37,6 +79,20 @@ class Dom
 	 * Document object
 	 */
 	protected DOMDocument $doc;
+
+	/**
+	 * Doctypes removed by `Dom::sanitize()`
+	 *
+	 * @var list<DOMDocumentType>
+	 */
+	protected array $doctypes = [];
+
+	/**
+	 * Cache for `Dom::hasElementChild()`
+	 *
+	 * @var SplObjectStorage<DOMElement, bool>
+	 */
+	protected SplObjectStorage $elementChildren;
 
 	/**
 	 * Class constructor
@@ -49,6 +105,7 @@ class Dom
 		protected string $type = 'HTML'
 	) {
 		$this->doc  = new DOMDocument();
+		$this->elementChildren = new SplObjectStorage();
 		$this->type = strtoupper($type);
 
 		// Switch libxml into internal error handling mode so warnings
@@ -142,13 +199,43 @@ class Dom
 	}
 
 	/**
-	 * Extracts all URLs wrapped in a url() wrapper. E.g. for style attributes.
+	 * Extracts all URLs wrapped in a url() wrapper or referenced by a CSS
+	 * `@import` rule (both the `url()` and the plain string form). E.g. for
+	 * style attributes and `<style>` elements.
 	 */
 	public static function extractUrls(string $value): array
 	{
 		// remove invisible ASCII characters from the value
 		$value = trim(preg_replace('/[^ -~]/u', '', $value));
 
+		// decode CSS escapes (`\2f`, `\/`) like the browser's tokenizer,
+		// otherwise `url(\2f\2f evil.com)` would hide a protocol-relative URL
+		$value = preg_replace_callback(
+			'/\\\\(?:([0-9a-f]{1,6}) ?|(.))/i',
+			function (array $match): string {
+				if (isset($match[2]) === true) {
+					return $match[2];
+				}
+
+				$code = hexdec($match[1]);
+
+				// NULL, surrogates and out-of-range code points become U+FFFD
+				if (
+					$code === 0 ||
+					$code > 0x10FFFF ||
+					($code >= 0xD800 && $code <= 0xDFFF)
+				) {
+					$code = 0xFFFD;
+				}
+
+				return mb_chr($code);
+			},
+			$value
+		);
+
+		$urls = [];
+
+		// URLs inside a `url()` wrapper, including `@import url(...)`
 		$count = preg_match_all(
 			'!url\(\s*[\'"]?(.*?)[\'"]?\s*\)!i',
 			$value,
@@ -157,10 +244,26 @@ class Dom
 		);
 
 		if (is_int($count) === true && $count > 0) {
-			return $matches[1];
+			$urls = [...$urls, ...$matches[1]];
 		}
 
-		return [];
+		// URLs referenced by the string form of `@import`,
+		// e.g. `@import "https://example.com/style.css"`;
+		// the rule name can be separated from the string by whitespace
+		// and/or CSS comments, but comments must only be skipped in that
+		// position as `/* */` inside the string is part of the URL
+		$count = preg_match_all(
+			'!@import(?:\s|/\*.*?\*/)*[\'"]\s*(.*?)\s*[\'"]!i',
+			$value,
+			$matches,
+			PREG_PATTERN_ORDER
+		);
+
+		if (is_int($count) === true && $count > 0) {
+			$urls = [...$urls, ...$matches[1]];
+		}
+
+		return $urls;
 	}
 
 	/**
@@ -267,7 +370,7 @@ class Dom
 		array $options
 	): true|string {
 		$options = static::normalizeSanitizeOptions($options);
-		$url     = Str::lower($url);
+		$url     = Str::lower(Url::normalize($url));
 
 		// allow empty URL values
 		if (empty($url) === true) {
@@ -295,7 +398,16 @@ class Dom
 			if ($kirby = App::instance(null, true)) {
 				$indexUrl = $kirby->url('index', true)->path()->toString(true);
 
-				if (Str::startsWith($url, $indexUrl) !== true) {
+				// only the path is relevant for the comparison, as the
+				// query and fragment end the path instead of extending it
+				$path = preg_split('![?#]!', $url, 2)[0];
+
+				// the index URL must match up to a path segment boundary,
+				// so that `/sitemap` does not pass the check for `/site`
+				if (
+					$path !== $indexUrl &&
+					Str::startsWith($path, rtrim($indexUrl, '/') . '/') !== true
+				) {
 					return 'The URL points outside of the site index URL';
 				}
 
@@ -303,10 +415,7 @@ class Dom
 				// TODO: the ../ sequences could be cleaned from the URL
 				//       before the check by normalizing the URL; then the
 				//       check above can also validate URLs with ../ sequences
-				if (
-					Str::contains($url, '../') !== false ||
-					Str::contains($url, '..\\') !== false
-				) {
+				if (static::hasTraversal($url) === true) {
 					return 'The ../ sequence is not allowed in relative URLs';
 				}
 			}
@@ -325,10 +434,7 @@ class Dom
 		) {
 			// disallow directory traversal as we cannot know
 			// in which URL context the URL will be printed
-			if (
-				Str::contains($url, '../') !== false ||
-				Str::contains($url, '..\\') !== false
-			) {
+			if (static::hasTraversal($url) === true) {
 				return 'The ../ sequence is not allowed in relative URLs';
 			}
 
@@ -344,7 +450,9 @@ class Dom
 				return true;
 			}
 
-			$hostname = parse_url($url, PHP_URL_HOST);
+			// the browser ends the authority at a backslash just like at
+			// a slash, so `https://evil.com\@good.com` must resolve to `evil.com`
+			$hostname = parse_url(str_replace('\\', '/', $url), PHP_URL_HOST);
 
 			if (in_array($hostname, $options['allowedDomains'], true) === true) {
 				return true;
@@ -598,6 +706,14 @@ class Dom
 			$this->sanitizeElement($element, $options, $errors);
 		}
 
+		// validate all character data (comments and CDATA sections);
+		// the elements may have changed, so start with a fresh cache
+		$this->elementChildren = new SplObjectStorage();
+
+		foreach ($this->characterData() as $node) {
+			$this->sanitizeCharacterData($node, $errors);
+		}
+
 		return $errors;
 	}
 
@@ -776,6 +892,227 @@ class Dom
 	}
 
 	/**
+	 * Collects all comments and CDATA sections in document order
+	 *
+	 * @since 5.6.4
+	 *
+	 * @return array<\DOMComment|\DOMCdataSection>
+	 */
+	protected function characterData(): array
+	{
+		// walk the tree by hand instead of using XPath: libxml sorts the
+		// results of a query by comparing comment nodes along their
+		// siblings, which takes quadratic time for many siblings
+		$nodes = [];
+		$next  = $this->doc->firstChild;
+
+		while ($next !== null) {
+			$node = $next;
+
+			if (
+				$node->nodeType === XML_COMMENT_NODE ||
+				$node->nodeType === XML_CDATA_SECTION_NODE
+			) {
+				$nodes[] = $node;
+			}
+
+			// entity references point into the declarations of the doctype,
+			// which may already be removed, so don't walk into them
+			if (
+				$node->nodeType !== XML_ENTITY_REF_NODE &&
+				$node->firstChild !== null
+			) {
+				$next = $node->firstChild;
+				continue;
+			}
+
+			// continue with the next sibling of the closest
+			// ancestor that has one
+			while ($node !== null && $node->nextSibling === null) {
+				$node = $node->parentNode;
+			}
+
+			$next = $node?->nextSibling;
+		}
+
+		return $nodes;
+	}
+
+	/**
+	 * Determines how an HTML parser reads the content of a node once the
+	 * document is embedded in an HTML page: whether the node sits in
+	 * foreign content (SVG/MathML) and which raw text element holds it
+	 *
+	 * @since 5.6.0
+	 *
+	 * @return array{element: DOMElement|null, foreign: bool, markup: bool, rawText: string|null}
+	 */
+	protected static function context(DOMNode $node): array
+	{
+		$ancestors = [];
+
+		for (
+			$parent = $node->parentNode;
+			$parent instanceof DOMElement;
+			$parent = $parent->parentNode
+		) {
+			$ancestors[] = $parent;
+		}
+
+		// the foreign root the current element sits in (`math`, `svg` or
+		// `null` in HTML content) and whether it is an integration point
+		$root        = null;
+		$integration = false;
+
+		// whether the current element sits in an HTML `<select>`
+		$select = false;
+
+		// walk from the outermost element inwards, the order in which an
+		// HTML parser assigns a namespace to each of them
+		foreach (array_reverse($ancestors) as $ancestor) {
+			$name = Str::lower($ancestor->nodeName);
+
+			// these leave the foreign subtree behind entirely, whatever
+			// the surrounding namespace is
+			if (static::isBreakout($ancestor) === true) {
+				$root        = null;
+				$integration = false;
+			} else {
+				// in HTML content only `<svg>`/`<math>` open foreign
+				// content; inside it everything stays foreign until an
+				// integration point hands the children back to HTML
+				if ($root === null || $integration === true) {
+					$root = match ($name) {
+						'math', 'svg' => $name,
+						default       => null
+					};
+				}
+
+				$integration =
+					$root !== null &&
+					static::isIntegration($ancestor, $root) === true;
+			}
+
+			if ($root === null && $name === 'select') {
+				$select = true;
+			}
+
+			// a parser enters raw text at the outermost such element and
+			// reads everything below it as text, so nothing deeper is an
+			// element to it at all
+			if (
+				$root === null &&
+				in_array($name, static::RAW_TEXT, true) === true
+			) {
+				// but `<noscript>` is only raw text while scripting is
+				// enabled and inside a `<select>` the parser ignores the
+				// start tag of most raw text elements, so in both cases
+				// it may read their content as markup after all
+				return [
+					'element' => $ancestor,
+					'foreign' => false,
+					'markup'  => $name === 'noscript' || $select === true,
+					'rawText' => $name
+				];
+			}
+		}
+
+		// the content of an integration point itself is not treated as
+		// foreign either: older Chromium versions already degrade
+		// `<![CDATA[` to a bogus comment there, unlike the spec
+		return [
+			'element' => null,
+			'foreign' => $root !== null && $integration === false,
+			'markup'  => false,
+			'rawText' => null
+		];
+	}
+
+	/**
+	 * Checks if the element has at least one child element
+	 *
+	 * @since 5.6.4
+	 */
+	protected function hasElementChild(DOMElement $element): bool
+	{
+		// finding the first child element walks all non-element children
+		// before it, so only do this once for each element instead of for
+		// each of the many comments or CDATA sections it may hold
+		if (isset($this->elementChildren[$element]) === false) {
+			$this->elementChildren[$element] = $element->firstElementChild !== null;
+		}
+
+		return $this->elementChildren[$element];
+	}
+
+	/**
+	 * Checks if the URL contains a directory traversal sequence;
+	 * a dot segment may be percent-encoded, which the browser
+	 * decodes before it resolves the path
+	 *
+	 * @since 5.6.0
+	 */
+	protected static function hasTraversal(string $url): bool
+	{
+		$url = str_replace(['%2e', '%2E'], '.', $url);
+
+		return
+			Str::contains($url, '../') !== false ||
+			Str::contains($url, '..\\') !== false;
+	}
+
+	/**
+	 * Checks if an element makes an HTML parser leave foreign content
+	 * (SVG/MathML) and continue in the HTML namespace
+	 *
+	 * @since 5.6.0
+	 */
+	protected static function isBreakout(DOMElement $node): bool
+	{
+		$name = Str::lower($node->nodeName);
+
+		// the spec lists `<font>` in a rule of its own that only applies
+		// when it carries one of these three attributes
+		if ($name === 'font') {
+			return
+				$node->hasAttribute('color') === true ||
+				$node->hasAttribute('face') === true ||
+				$node->hasAttribute('size') === true;
+		}
+
+		return in_array($name, static::BREAKOUT, true) === true;
+	}
+
+	/**
+	 * Checks if an element hands its children back to HTML content,
+	 * which only elements of its own foreign root can do
+	 *
+	 * @since 5.6.0
+	 */
+	protected static function isIntegration(
+		DOMElement $node,
+		string $root
+	): bool {
+		$name = Str::lower($node->nodeName);
+
+		if (in_array($name, static::INTEGRATION[$root], true) === false) {
+			return false;
+		}
+
+		// `<annotation-xml>` is only an HTML integration point when it
+		// declares one of these two encodings
+		if ($name === 'annotation-xml') {
+			$encoding = Str::lower($node->getAttribute('encoding'));
+
+			return
+				$encoding === 'text/html' ||
+				$encoding === 'application/xhtml+xml';
+		}
+
+		return true;
+	}
+
+	/**
 	 * Sanitizes an attribute
 	 *
 	 * @param array $options See `Dom::sanitize()`
@@ -825,6 +1162,111 @@ class Dom
 	}
 
 	/**
+	 * Sanitizes a comment or CDATA section node
+	 * @since 5.6.0
+	 *
+	 * @param array $errors Array to store additional errors in by reference
+	 */
+	protected function sanitizeCharacterData(
+		DOMNode $node,
+		array &$errors
+	): void {
+		$isComment = $node->nodeType === XML_COMMENT_NODE;
+		$isCdata   = $node->nodeType === XML_CDATA_SECTION_NODE;
+
+		// only comments and CDATA sections are serialized verbatim;
+		// regular text nodes are entity-escaped on export and stay safe
+		if ($isComment === false && $isCdata === false) {
+			return;
+		}
+
+		$data = $node->data;
+
+		// an HTML parser judges the node by the element it sits in: inside
+		// foreign content `<![CDATA[` stays a CDATA section, while raw text
+		// elements only ever exist in the HTML namespace
+		[
+			'element' => $element,
+			'foreign' => $foreign,
+			'markup'  => $markup,
+			'rawText' => $rawText
+		] = static::context($node);
+
+		// a nested element of the same name ends the raw text early with
+		// its closing tag, after which the parser reads the rest as live
+		// markup again; raw text elements never hold elements legitimately,
+		// so any child element is treated as such
+		if ($element !== null && $markup === false) {
+			$markup = $this->hasElementChild($element);
+		}
+
+		$dangerous = false;
+
+		if ($rawText !== null) {
+			// a raw text element holds neither comments nor CDATA sections,
+			// just text, so only a literal closing tag breaks out of it;
+			// legitimate CSS/JS (e.g. `a > b`) is kept untouched. If the
+			// parser may read the content as markup after all, the node may
+			// just as well end up in any other raw text element, so its
+			// closing tag counts as well
+			$names     = $markup === true ? static::RAW_TEXT : [$rawText];
+			$dangerous = preg_match('#</(' . implode('|', $names) . ')\b#i', $data) === 1;
+		}
+
+		// if the parser may read the content of the raw text element as
+		// live markup, the node needs to pass those checks as well
+		if (
+			$dangerous === false &&
+			($rawText === null || $markup === true)
+		) {
+			$dangerous = match ($isComment) {
+				// the HTML tokenizer ends a comment as soon as the data closes
+				// it: `<!-->`/`<!--->` are already complete comments, `-->` and
+				// `--!>` end one mid-data. What follows is then live markup in
+				// every insertion mode, so foreign content is no shelter
+				true =>
+					Str::startsWith($data, '>') === true ||
+					Str::startsWith($data, '->') === true ||
+					Str::contains($data, '-->') === true ||
+					Str::contains($data, '--!>') === true,
+
+				// outside foreign content `<![CDATA[` degrades to a comment
+				// that already ends at its first `>`, which exposes the rest
+				// of the data as live markup
+				false =>
+					$foreign === false &&
+					Str::contains($data, '<') === true
+			};
+		}
+
+		if ($dangerous === false) {
+			return;
+		}
+
+		if ($isComment === true) {
+			$errors[] = new InvalidArgumentException(
+				'The comment (line ' . $node->getLineNo() . ') is not allowed'
+			);
+
+			// comments carry no rendered content, so remove them entirely
+			static::remove($node);
+			return;
+		}
+
+		$errors[] = new InvalidArgumentException(
+			'The CDATA section (line ' . $node->getLineNo() . ') is not allowed'
+		);
+
+		// replace the CDATA section with an escaped text node so its
+		// content is entity-encoded on export and can no longer re-open as
+		// markup under an HTML parser
+		$node->parentNode->replaceChild(
+			$this->doc->createTextNode($data),
+			$node
+		);
+	}
+
+	/**
 	 * Sanitizes the doctype
 	 *
 	 * @param array $options See `Dom::sanitize()`
@@ -840,6 +1282,10 @@ class Dom
 		} catch (InvalidArgumentException $e) {
 			$errors[] = $e;
 			static::remove($doctype);
+
+			// keep it alive: entity references in the document
+			// still point to the declarations in its subset
+			$this->doctypes[] = $doctype;
 		}
 	}
 
@@ -945,17 +1391,28 @@ class Dom
 	): void {
 		$name = $pi->nodeName;
 
+		// an HTML parser reads `<?` as a bogus comment that ends at the
+		// first `>`, so a `>` in the data exposes the rest as live markup
+		$dangerous = Str::contains($pi->data, '>') === true;
+
 		// check for allow-listed processing instructions
 		if (
 			is_array($options['allowedPIs']) === true &&
 			in_array($name, $options['allowedPIs'], true) === false
 		) {
-			$errors[] = new InvalidArgumentException(
-				'The "' . $name . '" processing instruction (line ' .
-				$pi->getLineNo() . ') is not allowed'
-			);
-			static::remove($pi);
+			$dangerous = true;
 		}
+
+		if ($dangerous === false) {
+			return;
+		}
+
+		$errors[] = new InvalidArgumentException(
+			'The "' . $name . '" processing instruction (line ' .
+			$pi->getLineNo() . ') is not allowed'
+		);
+
+		static::remove($pi);
 	}
 
 	/**

@@ -26,7 +26,8 @@ class CommentAnnotatingVisitor extends NodeVisitorAbstract {
         // Collect positions of comments. We use this to avoid traversing parts of the AST where
         // there are no comments.
         foreach ($tokens as $i => $token) {
-            if ($token->id === \T_COMMENT || $token->id === \T_DOC_COMMENT) {
+            $id = $token->id;
+            if ($id === \T_COMMENT || $id === \T_DOC_COMMENT) {
                 $this->commentPositions[] = $i;
             }
         }
@@ -47,26 +48,14 @@ class CommentAnnotatingVisitor extends NodeVisitorAbstract {
                 $token = $this->tokens[$pos];
                 if ($token->id === \T_DOC_COMMENT) {
                     $comments[] = new Comment\Doc(
-                        $token->text,
-                        $token->line,
-                        $token->pos,
-                        $pos,
-                        $token->getEndLine(),
-                        $token->getEndPos() - 1,
-                        $pos,
-                    );
+                        $token->text, $token->line, $token->pos, $pos,
+                        $token->getEndLine(), $token->getEndPos() - 1, $pos);
                     continue;
                 }
                 if ($token->id === \T_COMMENT) {
                     $comments[] = new Comment(
-                        $token->text,
-                        $token->line,
-                        $token->pos,
-                        $pos,
-                        $token->getEndLine(),
-                        $token->getEndPos() - 1,
-                        $pos,
-                    );
+                        $token->text, $token->line, $token->pos, $pos,
+                        $token->getEndLine(), $token->getEndPos() - 1, $pos);
                     continue;
                 }
                 if ($token->id !== \T_WHITESPACE) {
@@ -74,7 +63,7 @@ class CommentAnnotatingVisitor extends NodeVisitorAbstract {
                 }
             }
             if (!empty($comments)) {
-                $node->setAttribute("comments", array_reverse($comments));
+                $node->setAttribute('comments', array_reverse($comments));
             }
 
             do {

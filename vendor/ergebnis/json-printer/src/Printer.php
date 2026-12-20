@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Copyright (c) 2018-2025 Andreas Möller
+ * Copyright (c) 2018-2026 Andreas Möller
  *
  * For the full copyright and license information, please view
  * the LICENSE.md file that was distributed with this source code.
@@ -13,7 +13,8 @@ declare(strict_types=1);
 
 namespace Ergebnis\Json\Printer;
 
-final class Printer implements PrinterInterface {
+final class Printer implements PrinterInterface
+{
     /**
      * This code is adopted from composer/composer (originally licensed under MIT by Nils Adermann <naderman@naderman.de>
      * and Jordi Boggiano <j.boggiano@seld.be>), who adopted it from a blog post by Dave Perrett (originally licensed
@@ -37,44 +38,50 @@ final class Printer implements PrinterInterface {
      */
     public function print(
         string $json,
-        string $indent = "    ",
-        string $newLine = \PHP_EOL,
+        string $indent = '    ',
+        string $newLine = \PHP_EOL
     ): string {
         try {
-            \json_decode($json, false, 512, \JSON_THROW_ON_ERROR);
+            \json_decode(
+                $json,
+                false,
+                512,
+                \JSON_THROW_ON_ERROR,
+            );
         } catch (\JsonException $exception) {
-            throw new \InvalidArgumentException(
-                \sprintf('"%s" is not valid JSON.', $json),
-            );
+            throw new \InvalidArgumentException(\sprintf(
+                '"%s" is not valid JSON.',
+                $json,
+            ));
         }
 
-        if (1 !== \preg_match('/^( +|\t+)$/', $indent)) {
-            throw new \InvalidArgumentException(
-                \sprintf('"%s" is not a valid indent.', $indent),
-            );
+        if (1 !== \preg_match('/^( +|\t+)\z/', $indent)) {
+            throw new \InvalidArgumentException(\sprintf(
+                '"%s" is not a valid indent.',
+                $indent,
+            ));
         }
 
-        if (1 !== \preg_match('/^(?>\r\n|\n|\r)$/', $newLine)) {
-            throw new \InvalidArgumentException(
-                \sprintf(
-                    '"%s" is not a valid new-line character sequence.',
-                    $newLine,
-                ),
-            );
+        if (1 !== \preg_match('/^(?>\r\n|\n|\r)\z/', $newLine)) {
+            throw new \InvalidArgumentException(\sprintf(
+                '"%s" is not a valid new-line character sequence.',
+                $newLine,
+            ));
         }
 
-        $printed = "";
+        $printed = '';
         $indentLevel = 0;
-        $length = \mb_strlen($json);
+        $length = \strlen($json);
         $withinStringLiteral = false;
-        $stringLiteral = "";
+        $stringLiteral = '';
         $noEscape = true;
+        $afterOpeningBracket = false;
 
         for ($i = 0; $i < $length; ++$i) {
             /**
              * Grab the next character in the string.
              */
-            $character = \mb_substr($json, $i, 1);
+            $character = $json[$i];
 
             /**
              * Are we inside a quoted string literal?
@@ -87,8 +94,16 @@ final class Printer implements PrinterInterface {
              * Collect characters if we are inside a quoted string literal.
              */
             if ($withinStringLiteral) {
+                /**
+                 * Output the new line deferred after "{" and "[" before the string literal.
+                 */
+                if ($afterOpeningBracket) {
+                    $printed .= $newLine . \str_repeat($indent, $indentLevel);
+                    $afterOpeningBracket = false;
+                }
+
                 $stringLiteral .= $character;
-                $noEscape = "\\" === $character ? !$noEscape : true;
+                $noEscape = '\\' === $character ? !$noEscape : true;
 
                 continue;
             }
@@ -96,9 +111,9 @@ final class Printer implements PrinterInterface {
             /**
              * Process string literal if we are about to leave it.
              */
-            if ("" !== $stringLiteral) {
+            if ('' !== $stringLiteral) {
                 $printed .= $stringLiteral . $character;
-                $stringLiteral = "";
+                $stringLiteral = '';
 
                 continue;
             }
@@ -106,15 +121,32 @@ final class Printer implements PrinterInterface {
             /**
              * Ignore whitespace outside of string literal.
              */
-            if ("" === \trim($character)) {
+            if ('' === \trim($character)) {
                 continue;
+            }
+
+            /**
+             * Collapse empty {} and [].
+             */
+            if ($afterOpeningBracket) {
+                $afterOpeningBracket = false;
+
+                if ('}' === $character || ']' === $character) {
+                    --$indentLevel;
+
+                    $printed .= $character;
+
+                    continue;
+                }
+
+                $printed .= $newLine . \str_repeat($indent, $indentLevel);
             }
 
             /**
              * Ensure space after ":" character.
              */
-            if (":" === $character) {
-                $printed .= ": ";
+            if (':' === $character) {
+                $printed .= ': ';
 
                 continue;
             }
@@ -122,45 +154,29 @@ final class Printer implements PrinterInterface {
             /**
              * Output a new line after "," character and indent the next line.
              */
-            if ("," === $character) {
-                $printed .=
-                    $character . $newLine . \str_repeat($indent, $indentLevel);
+            if (',' === $character) {
+                $printed .= $character . $newLine . \str_repeat($indent, $indentLevel);
 
                 continue;
             }
 
             /**
-             * Output a new line after "{" and "[" and indent the next line.
+             * Defer the new line after "{" and "[" until we know whether the next character closes them.
              */
-            if ("{" === $character || "[" === $character) {
+            if ('{' === $character || '[' === $character) {
                 ++$indentLevel;
 
-                $printed .=
-                    $character . $newLine . \str_repeat($indent, $indentLevel);
+                $printed .= $character;
+                $afterOpeningBracket = true;
 
                 continue;
             }
 
             /**
-             * Output a new line after "}" and "]" and indent the next line.
+             * Output a new line before "}" and "]" and indent it.
              */
-            if ("}" === $character || "]" === $character) {
+            if ('}' === $character || ']' === $character) {
                 --$indentLevel;
-
-                $trimmed = \rtrim($printed);
-                $previousNonWhitespaceCharacter = \mb_substr($trimmed, -1);
-
-                /**
-                 * Collapse empty {} and [].
-                 */
-                if (
-                    "{" === $previousNonWhitespaceCharacter ||
-                    "[" === $previousNonWhitespaceCharacter
-                ) {
-                    $printed = $trimmed . $character;
-
-                    continue;
-                }
 
                 $printed .= $newLine . \str_repeat($indent, $indentLevel);
             }

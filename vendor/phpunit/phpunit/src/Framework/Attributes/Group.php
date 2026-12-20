@@ -16,14 +16,9 @@ use Attribute;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise for PHPUnit
  */
-#[
-    Attribute(
-        Attribute::TARGET_CLASS |
-            Attribute::TARGET_METHOD |
-            Attribute::IS_REPEATABLE,
-    ),
-]
-final readonly class Group {
+#[Attribute(Attribute::TARGET_CLASS | Attribute::TARGET_METHOD | Attribute::IS_REPEATABLE)]
+final readonly class Group
+{
     /**
      * @var non-empty-string
      */
@@ -32,14 +27,16 @@ final readonly class Group {
     /**
      * @param non-empty-string $name
      */
-    public function __construct(string $name) {
+    public function __construct(string $name)
+    {
         $this->name = $name;
     }
 
     /**
      * @return non-empty-string
      */
-    public function name(): string {
+    public function name(): string
+    {
         return $this->name;
     }
 }

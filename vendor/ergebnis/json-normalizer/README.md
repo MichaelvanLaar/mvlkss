@@ -1,16 +1,16 @@
 # json-normalizer
 
-[![Integrate](https://github.com/ergebnis/json-normalizer/workflows/Integrate/badge.svg)](https://github.com/ergebnis/json-normalizer/actions)
-[![Merge](https://github.com/ergebnis/json-normalizer/workflows/Merge/badge.svg)](https://github.com/ergebnis/json-normalizer/actions)
-[![Release](https://github.com/ergebnis/json-normalizer/workflows/Release/badge.svg)](https://github.com/ergebnis/json-normalizer/actions)
-[![Renew](https://github.com/ergebnis/json-normalizer/workflows/Renew/badge.svg)](https://github.com/ergebnis/json-normalizer/actions)
-[![Update](https://github.com/ergebnis/json-normalizer/workflows/Update/badge.svg)](https://github.com/ergebnis/json-normalizer/actions)
+[![Integrate](https://github.com/ergebnis/json-normalizer/actions/workflows/integrate.yaml/badge.svg?branch=main)](https://github.com/ergebnis/json-normalizer/actions/workflows/integrate.yaml)
+[![Merge](https://github.com/ergebnis/json-normalizer/actions/workflows/merge.yaml/badge.svg)](https://github.com/ergebnis/json-normalizer/actions/workflows/merge.yaml)
+[![Release](https://github.com/ergebnis/json-normalizer/actions/workflows/release.yaml/badge.svg)](https://github.com/ergebnis/json-normalizer/actions/workflows/release.yaml)
+[![Renew](https://github.com/ergebnis/json-normalizer/actions/workflows/renew.yaml/badge.svg)](https://github.com/ergebnis/json-normalizer/actions/workflows/renew.yaml)
+[![Update](https://github.com/ergebnis/json-normalizer/actions/workflows/update.yaml/badge.svg)](https://github.com/ergebnis/json-normalizer/actions/workflows/update.yaml)
 
 [![Code Coverage](https://codecov.io/gh/ergebnis/json-normalizer/branch/main/graph/badge.svg)](https://codecov.io/gh/ergebnis/json-normalizer)
 
 [![Latest Stable Version](https://poser.pugx.org/ergebnis/json-normalizer/v/stable)](https://packagist.org/packages/ergebnis/json-normalizer)
 [![Total Downloads](https://poser.pugx.org/ergebnis/json-normalizer/downloads)](https://packagist.org/packages/ergebnis/json-normalizer)
-[![Monthly Downloads](http://poser.pugx.org/ergebnis/json-normalizer/d/monthly)](https://packagist.org/packages/ergebnis/json-normalizer)
+[![Monthly Downloads](https://poser.pugx.org/ergebnis/json-normalizer/d/monthly)](https://packagist.org/packages/ergebnis/json-normalizer)
 
 This project provides a [`composer`](https://getcomposer.org) package with generic and vendor-specific normalizers for normalizing [JSON documents](https://www.json.org).
 
@@ -69,11 +69,11 @@ $callable = function (Json $json): Json {
     $decoded = $json->decoded();
 
     foreach (get_object_vars($decoded) as $name => $value) {
-        if ("https://localheinz.com" !== $value) {
+        if ('https://localheinz.com' !== $value) {
             continue;
         }
 
-        $decoded->{$name} .= "/open-source/";
+        $decoded->{$name} .= '/open-source/';
     }
 
     return Json::fromString(json_encode($decoded));
@@ -108,15 +108,16 @@ JSON;
 
 $json = Json::fromString($encoded);
 
-$indent = Normalizer\Format\Indent::fromString("  ");
-$jsonEncodeOptions = Normalizer\Format\JsonEncodeOptions::fromInt(
-    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
-);
+$indent = Normalizer\Format\Indent::fromString('  ');
+$jsonEncodeOptions = Normalizer\Format\JsonEncodeOptions::fromInt(JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
 $normalizer = new Normalizer\ChainNormalizer(
     new Normalizer\JsonEncodeNormalizer($jsonEncodeOptions),
-    new Normalizer\IndentNormalizer($indent, new Printer\Printer()),
-    new Normalizer\WithFinalNewLineNormalizer(),
+    new Normalizer\IndentNormalizer(
+        $indent,
+        new Printer\Printer()
+    ),
+    new Normalizer\WithFinalNewLineNormalizer()
 );
 
 $normalized = $normalizer->normalize($json);
@@ -188,9 +189,12 @@ JSON;
 
 $json = Json::fromString($encoded);
 
-$indent = Normalizer\Format\Indent::fromString("  ");
+$indent = Normalizer\Format\Indent::fromString('  ');
 
-$normalizer = new Normalizer\IndentNormalizer($indent, new Printer\Printer());
+$normalizer = new Normalizer\IndentNormalizer(
+    $indent,
+    new Printer\Printer()
+);
 
 $normalized = $normalizer->normalize($json);
 ```
@@ -218,9 +222,7 @@ JSON;
 
 $json = Json::fromString($encoded);
 
-$jsonEncodeOptions = Normalizer\Format\JsonEncodeOptions::fromInt(
-    JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
-);
+$jsonEncodeOptions = Normalizer\Format\JsonEncodeOptions::fromInt(JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
 $normalizer = new Normalizer\JsonEncodeNormalizer($jsonEncodeOptions);
 
@@ -242,11 +244,11 @@ Let's assume the following schema
     "type": "object",
     "additionalProperties": true,
     "properties": {
-        "name": {
-            "type": "string"
+        "name" : {
+            "type" : "string"
         },
-        "role": {
-            "type": "string"
+        "role" : {
+            "type" : "string"
         }
     }
 }
@@ -288,10 +290,10 @@ JSON;
 $json = Json::fromString($encoded);
 
 $normalizer = new Normalizer\SchemaNormalizer(
-    "file:///schema/example.json",
+    'file:///schema/example.json',
     new SchemaStorage(),
     new SchemaValidator\SchemaValidator(),
-    Pointer\Specification::never(),
+    Pointer\Specification::never()
 );
 
 $normalized = $normalizer->normalize($json);
@@ -335,12 +337,10 @@ JSON;
 $json = Json::fromString($encoded);
 
 $normalizer = new Normalizer\SchemaNormalizer(
-    "file:///schema/example.json",
+    'file:///schema/example.json',
     new SchemaStorage(),
     new SchemaValidator\SchemaValidator(),
-    Pointer\Specification::equals(
-        Pointer\JsonPointer::fromJsonString("/open-source-projects"),
-    ),
+    Pointer\Specification::equals(Pointer\JsonPointer::fromJsonString('/open-source-projects'))
 );
 
 $normalized = $normalizer->normalize($json);
@@ -474,170 +474,171 @@ sections, the `Vendor\Composer\VersionConstraintNormalizer` will ensure that
 
 - all version constraints are trimmed
 
-    ```diff
-     {
-       "homepage": "https://getcomposer.org/doc/articles/versions.md#version-range",
-       "require": {
-    -    "php": " ^8.2 "
-    +    "php": "^8.2"
-     }
-    ```
+  ```diff
+   {
+     "homepage": "https://getcomposer.org/doc/articles/versions.md#version-range",
+     "require": {
+  -    "php": " ^8.2 "
+  +    "php": "^8.2"
+   }
+  ```
 
 - version constraints separated by a space (` `) or comma (`,`) - treated as a logical and - are separated by a space (` `) instead
 
-    ```diff
-     {
-       "homepage": "https://getcomposer.org/doc/articles/versions.md#version-range",
-       "require": {
-    -    "foo/bar": "1.2.3,2.3.4",
-    -    "foo/baz": "2.3.4   3.4.5"
-    +    "foo/bar": "1.2.3 2.3.4",
-    +    "foo/baz": "2.3.4 3.4.5"
-     }
-    ```
+  ```diff
+   {
+     "homepage": "https://getcomposer.org/doc/articles/versions.md#version-range",
+     "require": {
+  -    "foo/bar": "1.2.3,2.3.4",
+  -    "foo/baz": "2.3.4   3.4.5"
+  +    "foo/bar": "1.2.3 2.3.4",
+  +    "foo/baz": "2.3.4 3.4.5"
+   }
+  ```
 
-- version constraints separated by a single- (`|`) or double-pipe (`||`) and any number of spaces before and after - treated as a logical or - are separated by a double pipe with a single space before and after (`||`)
+- version constraints separated by a single- (`|`) or double-pipe (`||`) and any number of spaces before and after - treated as a logical or - are separated by a double pipe with a single space before and after (` || `)
 
-    ```diff
-     {
-       "homepage": "https://getcomposer.org/doc/articles/versions.md#version-range",
-       "require": {
-    -    "php": "^8.1|^8.2",
-    -    "foo/bar": "^1.2.3  ||  ^2.3.4"
-    +    "php": "^8.1 || ^8.2",
-    +    "foo/bar": "^1.2.3 || ^2.3.4"
-     }
-    ```
+  ```diff
+   {
+     "homepage": "https://getcomposer.org/doc/articles/versions.md#version-range",
+     "require": {
+  -    "php": "^8.1|^8.2",
+  -    "foo/bar": "^1.2.3  ||  ^2.3.4"
+  +    "php": "^8.1 || ^8.2",
+  +    "foo/bar": "^1.2.3 || ^2.3.4"
+   }
+  ```
 
-- [hyphenated version ranges](https://getcomposer.org/doc/articles/versions.md#hyphenated-version-range-) separated by dash (`-`) and any positive number of spaces before and after are separated by a dash with a single space before and after (`-`)
+- [hyphenated version ranges](https://getcomposer.org/doc/articles/versions.md#hyphenated-version-range-) separated by dash (` - `) and any positive number of spaces before and after are separated by a dash with a single space before and after (` - `)
 
-    ```diff
-     {
-       "homepage": "https://getcomposer.org/doc/articles/versions.md#hyphenated-version-range-",
-       "require": {
-    -    "foo/bar": "1.2.3  -  2.3.4"
-    +    "foo/bar": "1.2.3 - 2.3.4"
-     }
-    ```
+  ```diff
+   {
+     "homepage": "https://getcomposer.org/doc/articles/versions.md#hyphenated-version-range-",
+     "require": {
+  -    "foo/bar": "1.2.3  -  2.3.4"
+  +    "foo/bar": "1.2.3 - 2.3.4"
+   }
+  ```
 
 - duplicate constraints are removed
 
-    ```diff
-     {
-       "homepage": "https://getcomposer.org/doc/articles/versions.md#version-range",
-       "require": {
-    -    "foo/bar": "^1.0 || ^1.0 || ^2.0"
-    +    "foo/bar": "^1.0 || ^2.0"
-     }
-    ```
+  ```diff
+   {
+     "homepage": "https://getcomposer.org/doc/articles/versions.md#version-range",
+     "require": {
+  -    "foo/bar": "^1.0 || ^1.0 || ^2.0"
+  +    "foo/bar": "^1.0 || ^2.0"
+   }
+  ```
 
 - overlapping constraints are removed
 
-    ```diff
-     {
-       "homepage": "https://getcomposer.org/doc/articles/versions.md#version-range",
-       "require": {
-    -    "foo/bar": "^1.0 || ^1.1 || ^2.0 || ~2.1.0 || 2.4.5"
-    +    "foo/bar": "^1.0 || ^2.0"
-     }
-    ```
+  ```diff
+   {
+     "homepage": "https://getcomposer.org/doc/articles/versions.md#version-range",
+     "require": {
+  -    "foo/bar": "^1.0 || ^1.1 || ^2.0 || ~2.1.0 || 2.4.5"
+  +    "foo/bar": "^1.0 || ^2.0"
+   }
+  ```
 
 - [tilde version ranges (`~`)](https://getcomposer.org/doc/articles/versions.md#tilde-version-range-) are preferred over [wildcard (`*`) version ranges](https://getcomposer.org/doc/articles/versions.md#wildcard-version-range-)
 
-    ```diff
-     {
-       "homepage": "https://getcomposer.org/doc/articles/versions.md#version-range",
-       "require": {
-         "foo/bar": "*",
-    -    "foo/baz": "1.0.*"
-    +    "foo/baz": "~1.0.0"
-     }
-    ```
+  ```diff
+   {
+     "homepage": "https://getcomposer.org/doc/articles/versions.md#version-range",
+     "require": {
+       "foo/bar": "*",
+  -    "foo/baz": "1.0.*"
+  +    "foo/baz": "~1.0.0"
+   }
+  ```
 
-- [caret version ranges (`^`)](https://getcomposer.org/doc/articles/versions.md#caret-version-range-) are preferred over [tilde version ranges (`~`)](https://getcomposer.org/doc/articles/versions.md#tilde-version-range-)
+- [caret version ranges (`^`)](https://getcomposer.org/doc/articles/versions.md#caret-version-range-) are preferred over [tilde version ranges (`~`)](https://getcomposer.org/doc/articles/versions.md#tilde-version-range-) where both are equivalent
 
-    ```diff
-     {
-       "homepage": "https://getcomposer.org/doc/articles/versions.md#version-range",
-       "require": {
-    -    "foo/bar": "~1",
-    -    "foo/baz": "~1.3"
-    +    "foo/bar": "^1.0",
-    +    "foo/baz": "^1.3"
-     }
-    ```
+  ```diff
+   {
+     "homepage": "https://getcomposer.org/doc/articles/versions.md#version-range",
+     "require": {
+  -    "foo/bar": "~1",
+  -    "foo/baz": "~1.3",
+  +    "foo/bar": "^1",
+  +    "foo/baz": "^1.3",
+       "foo/qux": "~0.1"
+   }
+  ```
 
 - version numbers are sorted in ascending order
 
-    ```diff
-     {
-       "homepage": "https://getcomposer.org/doc/articles/versions.md#version-range",
-       "require": {
-    -    "foo/bar": "^2.0 || ^1.4"
-    +    "foo/bar": "^1.4 || ^2.0"
-     }
-    ```
+  ```diff
+   {
+     "homepage": "https://getcomposer.org/doc/articles/versions.md#version-range",
+     "require": {
+  -    "foo/bar": "^2.0 || ^1.4"
+  +    "foo/bar": "^1.4 || ^2.0"
+   }
+  ```
 
 - extra spaces in [inline aliases](https://getcomposer.org/doc/articles/aliases.md#require-inline-alias) are removed
 
-    ```diff
-     {
-       "homepage": "https://getcomposer.org/doc/articles/aliases.md#require-inline-alias",
-       "require": {
-    -    "foo/bar": "dev-2.x  as  2.0"
-    +    "foo/bar": "dev-2.x as 2.0"
-     }
-    ```
+  ```diff
+   {
+     "homepage": "https://getcomposer.org/doc/articles/aliases.md#require-inline-alias",
+     "require": {
+  -    "foo/bar": "dev-2.x  as  2.0"
+  +    "foo/bar": "dev-2.x as 2.0"
+   }
+  ```
 
 - useless [inline aliases](https://getcomposer.org/doc/articles/aliases.md#require-inline-alias) are removed
 
-    ```diff
-     {
-       "homepage": "https://getcomposer.org/doc/articles/aliases.md#require-inline-alias",
-       "require": {
-    -    "foo/bar": "2.0 as 2.0"
-    +    "foo/bar": "2.0"
-     }
-    ```
+  ```diff
+   {
+     "homepage": "https://getcomposer.org/doc/articles/aliases.md#require-inline-alias",
+     "require": {
+  -    "foo/bar": "2.0 as 2.0"
+  +    "foo/bar": "2.0"
+   }
+  ```
 
 - leading `v` prefixes in version constraints are removed
 
-    ```diff
-     {
-       "require": {
-    -    "foo/bar": "^v1.2",
-    -    "foo/baz": "v1.3.7"
-    +    "foo/bar": "^1.2",
-    +    "foo/baz": "1.3.7"
-     }
-    ```
+  ```diff
+   {
+     "require": {
+  -    "foo/bar": "^v1.2",
+  -    "foo/baz": "v1.3.7"
+  +    "foo/bar": "^1.2",
+  +    "foo/baz": "1.3.7"
+   }
+  ```
 
 - use of `x` or `X` for wildcards is replaced with `*`
 
-    ```diff
-     {
-       "require": {
-    -    "foo/bar": "1.x",
-    -    "foo/baz": "2.3.X",
-    -    "foo/qux": "x"
-    +    "foo/bar": "^1.0",
-    +    "foo/baz": "~2.3.0",
-    +    "foo/qux": "*"
-     }
-    ```
+  ```diff
+   {
+     "require": {
+  -    "foo/bar": "1.x",
+  -    "foo/baz": "2.3.X",
+  -    "foo/qux": "x"
+  +    "foo/bar": "^1.0",
+  +    "foo/baz": "~2.3.0",
+  +    "foo/qux": "*"
+   }
+  ```
 
 - empty sections (which are defined as optional in the schema) are automatically removed
 
-    ```diff
-     {
-        "require": {
-            "foo/bar": "^2.3.4"
-        }
-    -   "config": {
-    -       "preferred-install": {}
-    -   }
-     }
-    ```
+  ```diff
+   {
+      "require": {
+          "foo/bar": "^2.3.4"
+      }
+  -   "config": {
+  -       "preferred-install": {}
+  -   }
+   }
+  ```
 
 ## Changelog
 
@@ -655,13 +656,22 @@ The maintainers of this project ask contributors to follow the [code of conduct]
 
 The maintainers of this project provide limited support.
 
-You can support the maintenance of this project by [sponsoring @ergebnis](https://github.com/sponsors/ergebnis).
-
 ## PHP Version Support Policy
 
-This project supports PHP versions with [active and security support](https://www.php.net/supported-versions.php).
+This project currently supports the following PHP versions:
 
-The maintainers of this project add support for a PHP version following its initial release and drop support for a PHP version when it has reached the end of security support.
+- [PHP 7.4](https://www.php.net/releases/#7.4.0) (has reached its end of life on November 28, 2022)
+- [PHP 8.0](https://www.php.net/releases/#8.0.0) (has reached its end of life on November 26, 2023)
+- [PHP 8.1](https://www.php.net/releases/#8.1.0) (has reached its end of life on December 31, 2025)
+- [PHP 8.2](https://www.php.net/releases/#8.2.0)
+- [PHP 8.3](https://www.php.net/releases/#8.3.0)
+- [PHP 8.4](https://www.php.net/releases/#8.4.0)
+- [PHP 8.5](https://www.php.net/releases/#8.5.0)
+- [PHP 8.6](https://www.php.net/releases/#8.6.0)
+
+The maintainers of this project _may_ allow installation on a PHP version as soon as they become aware of it, but do not support it before its initial release.
+
+The maintainers of this project add support for a PHP version following its initial release and _may_ drop support for a PHP version when it has reached its [end of life](https://www.php.net/supported-versions.php).
 
 ## Security Policy
 
@@ -677,4 +687,4 @@ The algorithm for sorting packages in the [`Vendor\Composer\PackageHashNormalize
 
 ## Social
 
-Follow [@localheinz](https://twitter.com/intent/follow?screen_name=localheinz) and [@ergebnis](https://twitter.com/intent/follow?screen_name=ergebnis) on Twitter.
+Follow [@localheinz](https://x.com/intent/follow?screen_name=localheinz) and [@ergebnis](https://x.com/intent/follow?screen_name=ergebnis) on X.

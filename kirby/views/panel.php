@@ -17,12 +17,13 @@ use Kirby\Toolkit\Html;
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <meta name="referrer" content="same-origin">
+  <meta name="robots" content="noindex, nofollow">
 
   <title>Kirby Panel</title>
 
 	<script type="importmap" nonce="<?= $nonce ?>">
 	{
-	  "imports": <?= json_encode($assets['import-maps'] ?? []) ?>
+	  "imports": <?= json_encode($assets['import-maps'] ?? [], JSON_HEX_TAG) ?>
 	}
 	</script>
 
@@ -63,7 +64,7 @@ use Kirby\Toolkit\Html;
 
   <script nonce="<?= $nonce ?>">
     // Fiber setup
-    window.fiber = <?= json_encode($fiber) ?>;
+    window.fiber = <?= json_encode($fiber, JSON_HEX_TAG) ?>;
   </script>
 
 	<?php foreach ($assets['js'] as $key => $js): ?>

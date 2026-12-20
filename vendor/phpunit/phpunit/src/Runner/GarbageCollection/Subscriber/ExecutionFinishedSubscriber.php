@@ -18,13 +18,14 @@ use PHPUnit\Event\TestRunner\ExecutionFinishedSubscriber as TestRunnerExecutionF
  *
  * @internal This class is not covered by the backward compatibility promise for PHPUnit
  */
-final readonly class ExecutionFinishedSubscriber extends Subscriber implements
-    TestRunnerExecutionFinishedSubscriber {
+final readonly class ExecutionFinishedSubscriber extends Subscriber implements TestRunnerExecutionFinishedSubscriber
+{
     /**
      * @throws \PHPUnit\Framework\InvalidArgumentException
      * @throws InvalidArgumentException
      */
-    public function notify(ExecutionFinished $event): void {
+    public function notify(ExecutionFinished $event): void
+    {
         $this->handler()->executionFinished();
     }
 }

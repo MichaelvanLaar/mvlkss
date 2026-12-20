@@ -1,15 +1,15 @@
 # json
 
-[![Integrate](https://github.com/ergebnis/json/workflows/Integrate/badge.svg)](https://github.com/ergebnis/json/actions)
-[![Merge](https://github.com/ergebnis/json/workflows/Merge/badge.svg)](https://github.com/ergebnis/json/actions)
-[![Release](https://github.com/ergebnis/json/workflows/Release/badge.svg)](https://github.com/ergebnis/json/actions)
-[![Renew](https://github.com/ergebnis/json/workflows/Renew/badge.svg)](https://github.com/ergebnis/json/actions)
+[![Integrate](https://github.com/ergebnis/json/actions/workflows/integrate.yaml/badge.svg?branch=main)](https://github.com/ergebnis/json/actions/workflows/integrate.yaml)
+[![Merge](https://github.com/ergebnis/json/actions/workflows/merge.yaml/badge.svg)](https://github.com/ergebnis/json/actions/workflows/merge.yaml)
+[![Release](https://github.com/ergebnis/json/actions/workflows/release.yaml/badge.svg)](https://github.com/ergebnis/json/actions/workflows/release.yaml)
+[![Renew](https://github.com/ergebnis/json/actions/workflows/renew.yaml/badge.svg)](https://github.com/ergebnis/json/actions/workflows/renew.yaml)
 
 [![Code Coverage](https://codecov.io/gh/ergebnis/json/branch/main/graph/badge.svg)](https://codecov.io/gh/ergebnis/json)
 
 [![Latest Stable Version](https://poser.pugx.org/ergebnis/json/v/stable)](https://packagist.org/packages/ergebnis/json)
 [![Total Downloads](https://poser.pugx.org/ergebnis/json/downloads)](https://packagist.org/packages/ergebnis/json)
-[![Monthly Downloads](http://poser.pugx.org/ergebnis/json/d/monthly)](https://packagist.org/packages/ergebnis/json)
+[![Monthly Downloads](https://poser.pugx.org/ergebnis/json/d/monthly)](https://packagist.org/packages/ergebnis/json)
 
 This project provides a [`composer`](https://getcomposer.org) package with a `Json` value object for representing a valid JSON `string`.
 
@@ -71,7 +71,7 @@ declare(strict_types=1);
 
 use Ergebnis\Json;
 
-$json = Json\Json::fromFile(__DIR__ . "/does-not-exist.json"); // throws Json\Exception\FileDoesNotExist
+$json = Json\Json::fromFile(__DIR__ . '/does-not-exist.json'); // throws Json\Exception\FileDoesNotExist
 ```
 
 Create a `Json` object from a file that can not be read:
@@ -83,7 +83,7 @@ declare(strict_types=1);
 
 use Ergebnis\Json;
 
-$json = Json\Json::fromFile(__DIR__ . "/can-not-be-read.json"); // throws Json\Exception\FileCanNotBeRead
+$json = Json\Json::fromFile(__DIR__ . '/can-not-be-read.json'); // throws Json\Exception\FileCanNotBeRead
 ```
 
 Create a `Json` object from a file that does not contain a valid JSON `string`:
@@ -95,7 +95,7 @@ declare(strict_types=1);
 
 use Ergebnis\Json;
 
-$json = Json\Json::fromFile(__DIR__ . "/README.MD"); // throws Json\Exception\FileDoesNotContainJson
+$json = Json\Json::fromFile(__DIR__ . '/README.MD'); // throws Json\Exception\FileDoesNotContainJson
 ```
 
 Create a `Json` object from a file that contains a valid JSON `string`:
@@ -107,7 +107,7 @@ declare(strict_types=1);
 
 use Ergebnis\Json;
 
-$json = Json\Json::fromFile(__DIR__ . "/contains-json.json"); // instance of Json\Json
+$json = Json\Json::fromFile(__DIR__ . '/contains-json.json'); // instance of Json\Json
 ```
 
 ## Changelog
@@ -126,13 +126,22 @@ The maintainers of this project ask contributors to follow the [code of conduct]
 
 The maintainers of this project provide limited support.
 
-You can support the maintenance of this project by [sponsoring @ergebnis](https://github.com/sponsors/ergebnis).
-
 ## PHP Version Support Policy
 
-This project supports PHP versions with [active and security support](https://www.php.net/supported-versions.php).
+This project currently supports the following PHP versions:
 
-The maintainers of this project add support for a PHP version following its initial release and drop support for a PHP version when it has reached the end of security support.
+- [PHP 7.4](https://www.php.net/releases/#7.4.0) (has reached its end of life on November 28, 2022)
+- [PHP 8.0](https://www.php.net/releases/#8.0.0) (has reached its end of life on November 26, 2023)
+- [PHP 8.1](https://www.php.net/releases/#8.1.0) (has reached its end of life on December 31, 2025)
+- [PHP 8.2](https://www.php.net/releases/#8.2.0)
+- [PHP 8.3](https://www.php.net/releases/#8.3.0)
+- [PHP 8.4](https://www.php.net/releases/#8.4.0)
+- [PHP 8.5](https://www.php.net/releases/#8.5.0)
+- [PHP 8.6](https://www.php.net/releases/#8.6.0)
+
+The maintainers of this project _may_ allow installation on a PHP version as soon as they become aware of it, but do not support it before its initial release.
+
+The maintainers of this project add support for a PHP version following its initial release and _may_ drop support for a PHP version when it has reached its [end of life](https://www.php.net/supported-versions.php).
 
 ## Security Policy
 
@@ -144,4 +153,4 @@ This project uses the [MIT license](LICENSE.md).
 
 ## Social
 
-Follow [@localheinz](https://twitter.com/intent/follow?screen_name=localheinz) and [@ergebnis](https://twitter.com/intent/follow?screen_name=ergebnis) on Twitter.
+Follow [@localheinz](https://x.com/intent/follow?screen_name=localheinz) and [@ergebnis](https://x.com/intent/follow?screen_name=ergebnis) on X.

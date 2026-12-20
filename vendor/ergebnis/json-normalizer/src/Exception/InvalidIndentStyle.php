@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Copyright (c) 2018-2025 Andreas Möller
+ * Copyright (c) 2018-2026 Andreas Möller
  *
  * For the full copyright and license information, please view
  * the LICENSE.md file that was distributed with this source code.
@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 namespace Ergebnis\Json\Normalizer\Exception;
 
-final class InvalidIndentStyle extends \InvalidArgumentException implements
-    Exception {
-    private string $style = "";
+final class InvalidIndentStyle extends \InvalidArgumentException implements Exception
+{
+    private string $style = '';
 
     /**
      * @var list<string>
@@ -24,15 +24,16 @@ final class InvalidIndentStyle extends \InvalidArgumentException implements
 
     public static function fromStyleAndAllowedStyles(
         string $style,
-        string ...$allowedStyles,
+        string ...$allowedStyles
     ): self {
-        $exception = new self(
-            \sprintf(
-                'Style needs to be one of "%s", but "%s" is not.',
-                \implode('", "', $allowedStyles),
-                $style,
+        $exception = new self(\sprintf(
+            'Style needs to be one of "%s", but "%s" is not.',
+            \implode(
+                '", "',
+                $allowedStyles,
             ),
-        );
+            $style,
+        ));
 
         $exception->style = $style;
         $exception->allowedStyles = \array_values($allowedStyles);
@@ -40,14 +41,16 @@ final class InvalidIndentStyle extends \InvalidArgumentException implements
         return $exception;
     }
 
-    public function style(): string {
+    public function style(): string
+    {
         return $this->style;
     }
 
     /**
      * @return list<string>
      */
-    public function allowedStyles(): array {
+    public function allowedStyles(): array
+    {
         return $this->allowedStyles;
     }
 }

@@ -6,7 +6,49 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
-For a full diff see [`3.8.1...main`][3.8.1...main].
+For a full diff see [`3.11.0...main`][3.11.0...main].
+
+## [`3.11.0`][3.11.0]
+
+For a full diff see [`3.10.0...3.11.0`][3.10.0...3.11.0].
+
+### Changed
+
+- Allowed installation on PHP 8.7 ([#1041]), by [@localheinz]
+
+## [`3.10.0`][3.10.0]
+
+For a full diff see [`3.9.1...3.10.0`][3.9.1...3.10.0].
+
+### Added
+
+- Added support for PHP 8.6 ([#1032]), by [@localheinz]
+
+## [`3.9.1`][3.9.1]
+
+For a full diff see [`3.9.0...3.9.1`][3.9.0...3.9.1].
+
+### Changed
+
+- Dropped the requirement for `ext-mbstring` ([#1015]), by [@localheinz]
+
+### Fixed
+
+- Adjusted `Printer` to iterate over bytes instead of multibyte characters ([#1011]), by [@localheinz]
+- Adjusted `Printer` to defer the new line after an opening bracket instead of trimming the printed JSON ([#1012]), by [@localheinz]
+- Adjusted `Printer` to reject an indent and a new-line character sequence with a trailing new line ([#1014]), by [@localheinz]
+
+## [`3.9.0`][3.9.0]
+
+For a full diff see [`3.8.1...3.9.0`][3.8.1...3.9.0].
+
+### Added
+
+- Added support for PHP 8.5 ([#892]), by [@localheinz]
+
+### Changed
+
+- Allowed installation on PHP 8.6 ([#962]), by [@localheinz]
 
 ## [`3.8.1`][3.8.1]
 
@@ -118,35 +160,35 @@ For a full diff see [`2.0.1...3.0.0`][2.0.1...3.0.0].
 
 - Renamed vendor namespace `Localheinz` to `Ergebnis` after move to [@ergebnis] ([#67]), by [@localheinz]
 
-    Run
+  Run
 
-    ```
-    $ composer remove localheinz/json-printer
-    ```
+  ```
+  $ composer remove localheinz/json-printer
+  ```
 
-    and
+  and
 
-    ```
-    $ composer require ergebnis/json-printer
-    ```
+  ```
+  $ composer require ergebnis/json-printer
+  ```
 
-    to update.
+  to update.
 
-    Run
+  Run
 
-    ```
-    $ find . -type f -exec sed -i '.bak' 's/Localheinz\\Json\\Printer/Ergebnis\\Json\\Printer/g' {} \;
-    ```
+  ```
+  $ find . -type f -exec sed -i '.bak' 's/Localheinz\\Json\\Printer/Ergebnis\\Json\\Printer/g' {} \;
+  ```
 
-    to replace occurrences of `Localheinz\Json\Printer` with `Ergebnis\Json\Printer`.
+  to replace occurrences of `Localheinz\Json\Printer` with `Ergebnis\Json\Printer`.
 
-    Run
+  Run
 
-    ```
-    $ find -type f -name '*.bak' -delete
-    ```
+  ```
+  $ find -type f -name '*.bak' -delete
+  ```
 
-    to delete backup files created in the previous step.
+  to delete backup files created in the previous step.
 
 ### Fixed
 
@@ -194,6 +236,9 @@ For a full diff see [`8849fc6...1.0.0`][8849fc6...1.0.0].
 [3.7.0]: https://github.com/ergebnis/json-printer/releases/tag/3.7.0
 [3.8.0]: https://github.com/ergebnis/json-printer/releases/tag/3.8.0
 [3.8.1]: https://github.com/ergebnis/json-printer/releases/tag/3.8.1
+[3.9.0]: https://github.com/ergebnis/json-printer/releases/tag/3.9.0
+[3.9.1]: https://github.com/ergebnis/json-printer/releases/tag/3.9.1
+
 [8849fc6...1.0.0]: https://github.com/ergebnis/json-printer/compare/8849fc6...1.0.0
 [1.0.0...1.1.0]: https://github.com/ergebnis/json-printer/compare/1.0.0...1.1.0
 [1.1.0...2.0.0]: https://github.com/ergebnis/json-printer/compare/1.1.0...2.0.0
@@ -211,14 +256,21 @@ For a full diff see [`8849fc6...1.0.0`][8849fc6...1.0.0].
 [3.6.0...3.7.0]: https://github.com/ergebnis/json-printer/compare/3.6.0...3.7.0
 [3.7.0...3.8.0]: https://github.com/ergebnis/json-printer/compare/3.7.0...3.8.0
 [3.8.0...3.8.1]: https://github.com/ergebnis/json-printer/compare/3.8.0...3.8.1
-[3.8.1...main]: https://github.com/ergebnis/json-printer/compare/3.8.1...main
+[3.8.1...3.9.0]: https://github.com/ergebnis/json-printer/compare/3.8.1...3.9.0
+[3.9.0...3.9.1]: https://github.com/ergebnis/json-printer/compare/3.9.0...3.9.1
+[3.9.1...3.10.0]: https://github.com/ergebnis/json-printer/compare/3.9.1...3.10.0
+[3.10.0]: https://github.com/ergebnis/json-printer/releases/tag/3.10.0
+[3.10.0...3.11.0]: https://github.com/ergebnis/json-printer/compare/3.10.0...3.11.0
+[3.11.0]: https://github.com/ergebnis/json-printer/releases/tag/3.11.0
+[3.11.0...main]: https://github.com/ergebnis/json-printer/compare/3.11.0...main
+
 [#33]: https://github.com/ergebnis/json-printer/pull/33
 [#37]: https://github.com/ergebnis/json-printer/pull/37
 [#55]: https://github.com/ergebnis/json-printer/pull/55
 [#63]: https://github.com/ergebnis/json-printer/pull/63
 [#67]: https://github.com/ergebnis/json-printer/pull/67
 [#72]: https://github.com/ergebnis/json-printer/pull/72
-[#76]: https://github.com/ergebnis/json-printer/pull/77
+[#76]: https://github.com/ergebnis/json-printer/pull/76
 [#172]: https://github.com/ergebnis/json-printer/pull/172
 [#199]: https://github.com/ergebnis/json-printer/pull/199
 [#404]: https://github.com/ergebnis/json-printer/pull/404
@@ -231,6 +283,15 @@ For a full diff see [`8849fc6...1.0.0`][8849fc6...1.0.0].
 [#841]: https://github.com/ergebnis/json-printer/pull/841
 [#863]: https://github.com/ergebnis/json-printer/pull/863
 [#887]: https://github.com/ergebnis/json-printer/pull/887
+[#892]: https://github.com/ergebnis/json-printer/pull/892
 [#893]: https://github.com/ergebnis/json-printer/pull/893
+[#962]: https://github.com/ergebnis/json-printer/pull/962
+[#1011]: https://github.com/ergebnis/json-printer/pull/1011
+[#1012]: https://github.com/ergebnis/json-printer/pull/1012
+[#1014]: https://github.com/ergebnis/json-printer/pull/1014
+[#1015]: https://github.com/ergebnis/json-printer/pull/1015
+[#1032]: https://github.com/ergebnis/json-printer/pull/1032
+[#1041]: https://github.com/ergebnis/json-printer/pull/1041
+
 [@ergebnis]: https://github.com/ergebnis
 [@localheinz]: https://github.com/localheinz

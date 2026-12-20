@@ -31,6 +31,7 @@ return array(
     'Ergebnis\\Json\\Pointer\\' => array($vendorDir . '/ergebnis/json-pointer/src'),
     'Ergebnis\\Json\\Normalizer\\' => array($vendorDir . '/ergebnis/json-normalizer/src'),
     'Ergebnis\\Json\\' => array($vendorDir . '/ergebnis/json/src'),
+    'Ergebnis\\Differ\\' => array($vendorDir . '/ergebnis/differ/src'),
     'Ergebnis\\Composer\\Normalize\\' => array($vendorDir . '/ergebnis/composer-normalize/src'),
     'DeepCopy\\' => array($vendorDir . '/myclabs/deep-copy/src/DeepCopy'),
     'Composer\\Semver\\' => array($vendorDir . '/composer/semver/src'),

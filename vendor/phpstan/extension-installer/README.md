@@ -47,7 +47,6 @@ composer require --dev phpstan/extension-installer
 ```
 
 Starting from Composer 2.2.0 you'll get the following question:
-
 ```
 phpstan/extension-installer contains a Composer plugin which is currently not in your allow-plugins config. See https://getcomposer.org/allow-plugins
 Do you trust "phpstan/extension-installer" to execute code and wish to enable it now? (writes "allow-plugins" to composer.json) [y,n,d,?]
@@ -63,13 +62,23 @@ Add `phpstan` key in the extension `composer.json`'s `extra` section:
 
 ```json
 {
-    "extra": {
-        "phpstan": {
-            "includes": ["extension.neon"]
-        }
+  "extra": {
+    "phpstan": {
+      "includes": [
+        "extension.neon"
+      ]
     }
+  }
 }
 ```
+
+## Console output
+
+After each `composer install` or `composer update`, the plugin reports per-package status when the configuration changes:
+
+- **installed** — the extension was successfully registered.
+- **not supported** — a package has `phpstan` in its name but is not configured as a PHPStan extension (missing the `phpstan-extension` type and `extra.phpstan` key). This may indicate the package requires manual `includes` configuration.
+- **ignored** — the extension was skipped due to the ignore list (see below).
 
 ## Ignoring a particular extension
 
@@ -77,11 +86,13 @@ You may want to disable auto-installation of a particular extension to handle in
 
 ```json
 {
-    "extra": {
-        "phpstan/extension-installer": {
-            "ignore": ["phpstan/phpstan-phpunit"]
-        }
+  "extra": {
+    "phpstan/extension-installer": {
+      "ignore": [
+        "phpstan/phpstan-phpunit"
+      ]
     }
+  }
 }
 ```
 

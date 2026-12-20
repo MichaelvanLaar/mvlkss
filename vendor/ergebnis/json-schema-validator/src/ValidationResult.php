@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Copyright (c) 2021-2025 Andreas Möller
+ * Copyright (c) 2021-2026 Andreas Möller
  *
  * For the full copyright and license information, please view
  * the LICENSE.md file that was distributed with this source code.
@@ -13,35 +13,33 @@ declare(strict_types=1);
 
 namespace Ergebnis\Json\SchemaValidator;
 
-/**
- * @psalm-immutable
- */
-final class ValidationResult {
+final class ValidationResult
+{
     /**
-     * @psalm-var list<ValidationError>
-     *
-     * @var array<int, ValidationError>
+     * @var list<ValidationError>
      */
     private array $errors;
 
-    private function __construct(ValidationError ...$errors) {
+    private function __construct(ValidationError ...$errors)
+    {
         $this->errors = \array_values($errors);
     }
 
-    public static function create(ValidationError ...$errors): self {
+    public static function create(ValidationError ...$errors): self
+    {
         return new self(...$errors);
     }
 
-    public function isValid(): bool {
+    public function isValid(): bool
+    {
         return [] === $this->errors;
     }
 
     /**
-     * @psalm-return list<ValidationError>
-     *
-     * @return array<int, ValidationError>
+     * @return list<ValidationError>
      */
-    public function errors(): array {
+    public function errors(): array
+    {
         return $this->errors;
     }
 }
