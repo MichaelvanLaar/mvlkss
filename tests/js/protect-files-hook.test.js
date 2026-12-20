@@ -5,8 +5,10 @@
  * code 2 (with a message on stderr) blocks the edit, exit code 0 allows it.
  */
 
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 const HOOK = path.resolve(__dirname, "../../scripts/protect-files-hook.js");
@@ -55,6 +57,74 @@ describe("protect-files hook", () => {
       "/project/site/secrets/readme.md",
     ])("%s", (filePath) => {
       const { code, stderr } = runHook(edit(filePath));
+      expect(code).toBe(0);
+      expect(stderr).toBe("");
+    });
+  });
+
+  describe("resolves symlinks", () => {
+    let root;
+    let project;
+
+    beforeAll(() => {
+      root = fs.realpathSync(
+        fs.mkdtempSync(path.join(os.tmpdir(), "protect-hook-")),
+      );
+      project = path.join(root, "project");
+      fs.mkdirSync(path.join(project, "secrets"), { recursive: true });
+      fs.mkdirSync(path.join(project, "src"));
+      fs.writeFileSync(path.join(project, ".env"), "SECRET=1\n");
+      fs.writeFileSync(path.join(project, "secrets", "key.pem"), "key\n");
+      fs.writeFileSync(path.join(project, "src", "app.js"), "\n");
+      fs.writeFileSync(path.join(root, ".env.production"), "SECRET=2\n");
+
+      fs.symlinkSync(".env", path.join(project, "config-link"));
+      fs.symlinkSync("secrets", path.join(project, "notes"));
+      fs.symlinkSync("src/app.js", path.join(project, "app-link.js"));
+      fs.symlinkSync(
+        path.join(root, ".env.production"),
+        path.join(project, "outside-link"),
+      );
+      fs.symlinkSync(project, path.join(root, "project-link"));
+    });
+
+    afterAll(() => {
+      fs.rmSync(root, { recursive: true, force: true });
+    });
+
+    const runIn = (filePath, projectDir = project) =>
+      runHook(edit(filePath), { CLAUDE_PROJECT_DIR: projectDir });
+
+    it("blocks a link to a .env file", () => {
+      const { code, stderr } = runIn(path.join(project, "config-link"));
+      expect(code).toBe(2);
+      expect(stderr).toContain("BLOCK: Protected file (config-link -> .env)");
+    });
+
+    it("blocks a link to a .env file outside the project", () => {
+      expect(runIn(path.join(project, "outside-link")).code).toBe(2);
+    });
+
+    it("blocks an existing file in a folder linked to secrets/", () => {
+      const { code, stderr } = runIn(path.join(project, "notes", "key.pem"));
+      expect(code).toBe(2);
+      expect(stderr).toContain("(notes/key.pem -> secrets/key.pem)");
+    });
+
+    it("blocks a new file in a folder linked to secrets/", () => {
+      expect(runIn(path.join(project, "notes", "new.txt")).code).toBe(2);
+    });
+
+    it("blocks secrets/ when the project dir itself is a symlink", () => {
+      const { code } = runIn(
+        path.join(project, "secrets", "key.pem"),
+        path.join(root, "project-link"),
+      );
+      expect(code).toBe(2);
+    });
+
+    it("allows a link to an ordinary file", () => {
+      const { code, stderr } = runIn(path.join(project, "app-link.js"));
       expect(code).toBe(0);
       expect(stderr).toBe("");
     });
