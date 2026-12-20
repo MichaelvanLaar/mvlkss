@@ -1,0 +1,12 @@
+# Socket for GitHub configuration
+# https://docs.socket.dev/docs/socket-yml
+version: 2
+
+# Third-party Kirby plugins are installed by Composer and committed as-is.
+# Their own package.json / composer.json / lockfiles describe how the plugin
+# authors build and test them; nothing from them is installed or run in this
+# project. Scanning them only produces alerts for dependencies we never use.
+# The project's real dependencies are in the root composer.lock and
+# package-lock.json.
+projectIgnorePaths:
+  - "site/plugins/"
