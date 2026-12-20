@@ -2,6 +2,7 @@
 # Keeps the "Key Config Files" table in CLAUDE.md in sync with the filesystem.
 # - Removes rows for files that no longer exist
 # - Appends rows for new config files with a placeholder description
+# - Keeps the existing row order and aligns columns the way Prettier does
 # - Excludes gitignored files (they are per-machine, not part of the committed state)
 # Preserves all existing hand-written descriptions.
 # Invoked automatically by the pre-commit hook.
@@ -64,34 +65,62 @@ for file in "${config_files[@]}"; do
 done
 config_files=("${filtered_files[@]}")
 
-# Sort config files
-IFS=$'\n' sorted_files=($(sort <<<"${config_files[*]}")); unset IFS
-
-# Parse existing descriptions from CLAUDE.md
+# Parse the existing table: remember each row's description and its position,
+# so hand-written descriptions and the hand-curated row order are preserved.
 declare -A descriptions
+existing_order=()
 section_found=false
+table_started=false
 while IFS= read -r line; do
   if [[ "$line" == *"## Key Config Files"* ]]; then
     section_found=true
     continue
   fi
-  if $section_found; then
-    if [[ "$line" =~ ^\|[[:space:]]*\`([^\`]+)\`[[:space:]]*\|[[:space:]]*(.+)[[:space:]]*\| ]]; then
+  $section_found || continue
+  if [[ "$line" == "|"* ]]; then
+    table_started=true
+    if [[ "$line" =~ ^\|[[:space:]]*\`([^\`]+)\`[[:space:]]*\|[[:space:]]*(.*[^[:space:]])[[:space:]]*\|[[:space:]]*$ ]]; then
       file="${BASH_REMATCH[1]}"
-      desc="${BASH_REMATCH[2]}"
-      [[ "$file" == "File" ]] && continue
-      descriptions["$file"]="$desc"
+      descriptions["$file"]="${BASH_REMATCH[2]}"
+      existing_order+=("$file")
     fi
+  elif $table_started; then
+    break # first line after the table ends the section
   fi
 done < "$CLAUDE_MD"
 
-# Build new table
-new_table="| File | Purpose |
-|------|---------|"
+# Keep existing rows (in their current order) for files that still exist,
+# then append rows for new files in alphabetical order.
+declare -A present
+for file in "${config_files[@]}"; do present["$file"]=1; done
 
-for file in "${sorted_files[@]}"; do
+rows=()
+for file in "${existing_order[@]}"; do
+  [[ -n "${present[$file]:-}" ]] && rows+=("$file")
+done
+while IFS= read -r file; do
+  [[ -z "$file" ]] && continue
+  [[ -z "${descriptions[$file]+set}" ]] && rows+=("$file")
+done < <(printf '%s\n' "${config_files[@]}" | sort)
+
+# Build the new table, padded the same way Prettier formats Markdown tables
+# so that a Prettier run afterwards produces no diff.
+w1=4 # "File"
+w2=7 # "Purpose"
+for file in "${rows[@]}"; do
   desc="${descriptions[$file]:-TODO: add description}"
-  new_table+=$'\n'"| \`$file\` | $desc |"
+  (( ${#file} + 2 > w1 )) && w1=$(( ${#file} + 2 ))
+  (( ${#desc} > w2 )) && w2=${#desc}
+done
+
+pad() { printf '%-*s' "$2" "$1"; }
+dashes() { printf '%*s' "$1" '' | tr ' ' '-'; }
+
+new_table="| $(pad File "$w1") | $(pad Purpose "$w2") |"
+new_table+=$'\n'"| $(dashes "$w1") | $(dashes "$w2") |"
+for file in "${rows[@]}"; do
+  desc="${descriptions[$file]:-TODO: add description}"
+  new_table+=$'\n'"| $(pad "\`$file\`" "$w1") | $(pad "$desc" "$w2") |"
 done
 
 # Replace the table in CLAUDE.md

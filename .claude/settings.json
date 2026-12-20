@@ -39,7 +39,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "case \"$CLAUDE_FILE_PATH\" in .env|.env.*|secrets/*) echo 'BLOCK: Protected file' >&2; exit 2;; esac"
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/protect-files-hook.js\""
           }
         ]
       }
