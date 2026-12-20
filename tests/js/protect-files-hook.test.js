@@ -36,6 +36,9 @@ describe("protect-files hook", () => {
       ["/project/secrets/key.pem", "secrets/key.pem"],
       ["/project/secrets/nested/token.txt", "secrets/nested/token.txt"],
       ["secrets/relative.txt", "secrets/relative.txt"],
+      ["/project/.ENV", ".ENV"],
+      ["/project/.Env.Local", ".Env.Local"],
+      ["/project/Secrets/key.pem", "Secrets/key.pem"],
     ])("%s", (filePath, relative) => {
       const { code, stderr } = runHook(edit(filePath));
       expect(code).toBe(2);
@@ -57,14 +60,21 @@ describe("protect-files hook", () => {
     });
   });
 
-  describe("tolerates unusable input without blocking", () => {
+  describe("allows unusable input but warns on stderr", () => {
     it.each([
-      ["empty input", ""],
-      ["invalid JSON", "not json"],
-      ["no tool_input", { tool_name: "Edit" }],
-      ["no file_path", { tool_input: { command: "ls" } }],
-    ])("%s", (_label, input) => {
-      expect(runHook(input).code).toBe(0);
+      ["empty input", "", "not valid JSON"],
+      ["invalid JSON", "not json", "not valid JSON"],
+      ["no tool_input", { tool_name: "Edit" }, "no tool_input.file_path"],
+      [
+        "no file_path",
+        { tool_input: { command: "ls" } },
+        "no tool_input.file_path",
+      ],
+    ])("%s", (_label, input, reason) => {
+      const { code, stderr } = runHook(input);
+      expect(code).toBe(0);
+      expect(stderr).toContain("WARNING: protect-files hook could not check");
+      expect(stderr).toContain(reason);
     });
   });
 });
