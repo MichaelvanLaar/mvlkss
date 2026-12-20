@@ -21,7 +21,11 @@ process.stdin.on("end", () => {
   }
   if (!filePath) return;
 
-  spawnSync("npx", ["prettier", "--write", "--ignore-unknown", filePath], {
-    stdio: "ignore",
-  });
+  // --no-install: use the project's Prettier only, never download one.
+  // cwd: resolve .prettierignore and config from the project root.
+  spawnSync(
+    "npx",
+    ["--no-install", "prettier", "--write", "--ignore-unknown", filePath],
+    { cwd: process.env.CLAUDE_PROJECT_DIR || process.cwd(), stdio: "ignore" },
+  );
 });

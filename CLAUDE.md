@@ -53,7 +53,7 @@ npm run test:phpstan   # PHPStan static analysis
 | `.github/workflows/claude-code-review.yml` | Automatic Claude review of PRs by trusted authors |
 | `.gitignore`                               | Git ignore patterns                               |
 | `.mcp.json`                                | MCP server config                                 |
-| `.nvmrc`                                   | Node.js version for local builds (matches CI)     |
+| `.nvmrc`                                   | Node.js version for local builds and CI           |
 | `package.json`                             | npm dependencies, build scripts                   |
 | `postcss.config.js`                        | PostCSS/Tailwind CSS processing config            |
 | `.prettierignore`                          | Paths excluded from Prettier formatting           |
